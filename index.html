@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anatomy &amp; Embryology Study Studio — Lessons + 3D + 2D Cuts</title>
+  <style>
+    :root {
+      --bg-dark: #090d14;
+      --bg-panel: #111827;
+      --bg-card: #182133;
+      --bg-hover: #212d45;
+      --border: #263248;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #00e5ff;
+      --success: #22c55e;
+      --danger: #ff3b5c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; width: 100%; overflow: hidden;
+      background: var(--bg-dark); color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    #app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+    /* Topbar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 8px 14px; background: #0c121e;
+      border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: linear-gradient(135deg, #00e5ff, #ff2e93);
+      box-shadow: 0 0 10px rgba(0,229,255,0.5);
+    }
+    .brand h1 { font-size: 15px; font-weight: 800; }
+    .brand .subtitle { display: block; font-size: 11px; color: var(--text-muted); }
+
+    .mode-switcher {
+      display: flex; background: #161f31; padding: 3px;
+      border-radius: 10px; border: 1px solid var(--border); gap: 3px;
+    }
+    .mode-btn {
+      background: transparent; color: var(--text-muted); border: none;
+      padding: 6px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .mode-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .mode-btn.active { background: var(--accent); color: #031521; }
+
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      background: var(--bg-card); color: var(--text-main);
+      border: 1px solid var(--border); padding: 6px 11px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .mobile-only { display: none; }
+
+    /* Lesson Navigation Bar */
+    .lesson-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 7px 14px; background: var(--bg-panel);
+      border-bottom: 1px solid var(--border); flex-wrap: wrap; flex-shrink: 0; z-index: 25;
+    }
+    .lesson-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .lesson-tab {
+      background: var(--bg-card); color: var(--text-muted);
+      border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .lesson-tab:hover { color: #fff; border-color: #3d4f70; }
+    .lesson-tab.active {
+      background: rgba(0, 229, 255, 0.14); color: var(--accent); border-color: var(--accent);
+    }
+    .tab-num {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(255,255,255,0.09); display: inline-flex;
+      align-items: center; justify-content: center; font-size: 10.5px;
+    }
+    .lesson-tab.active .tab-num { background: var(--accent); color: #031521; }
+
+    /* Workspace & Resizable Splitter */
+    .workspace { display: flex; flex: 1; min-height: 0; position: relative; }
+    .workspace.layout-visual .side-panel,
+    .workspace.layout-visual .resizer { display: none !important; }
+    .workspace.layout-notes .viewport-wrap,
+    .workspace.layout-notes .resizer { display: none !important; }
+    .workspace.layout-notes .side-panel {
+      width: 100% !important; max-width: 100% !important; border-left: none;
+    }
+    .workspace.layout-notes .panel-content { max-width: 960px; margin: 0 auto; width: 100%; }
+
+    .resizer {
+      width: 7px; background: #0d1320; border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border); cursor: col-resize; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; z-index: 25;
+      transition: background 0.15s;
+    }
+    .resizer:hover, .resizer.dragging { background: rgba(0, 229, 255, 0.35); }
+    .resizer::after {
+      content: '⋮'; color: var(--text-muted); font-size: 14px; font-weight: 800;
+    }
+
+    .layout-switcher {
+      display: flex; background: #161f31; padding: 3px;
+      border-radius: 9px; border: 1px solid var(--border); gap: 3px;
+    }
+    .layout-btn {
+      background: transparent; color: var(--text-muted); border: none;
+      padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .layout-btn:hover { color: #fff; }
+    .layout-btn.active { background: #ff2e93; color: #fff; }
+
+    .viewport-wrap {
+      flex: 1; min-width: 220px; position: relative; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #162033 0%, #090d14 78%);
+      touch-action: none;
+    }
+
+    /* Viewport Top Sub-bar: 3D vs 2D Transverse Cut + Layer toggles */
+    .view-subbar {
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 28;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; pointer-events: none;
+    }
+    .view-subbar > * { pointer-events: auto; }
+    .view-toggle-group {
+      display: flex; gap: 4px; background: rgba(15, 23, 42, 0.92);
+      padding: 3px; border-radius: 9px; border: 1px solid var(--border);
+    }
+    .view-btn {
+      background: transparent; color: var(--text-muted); border: none;
+      padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .view-btn.active { background: #ff2e93; color: #fff; }
+    .view-btn.hidden { display: none; }
+
+    .layer-toggles { display: flex; gap: 5px; flex-wrap: wrap; }
+    .layer-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      cursor: pointer; user-select: none; color: #e2e8f0;
+    }
+    .layer-pill input { accent-color: var(--accent); cursor: pointer; }
+
+    #three-canvas { width: 100%; height: 100%; display: block; }
+    .callout-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+    .callout-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+
+    /* Interactive 2D Medical Illustration + 3D-Style Leader Lines Stage */
+    .cut2d-stage {
+      position: absolute; inset: 0; z-index: 18;
+      background: radial-gradient(circle at 50% 48%, #131c2e 0%, #090d14 85%);
+      display: flex; flex-direction: column;
+      padding: 52px 14px 32px; overflow: hidden;
+    }
+    .cut2d-stage.hidden { display: none; }
+    .cut2d-card {
+      flex: 1; display: flex; flex-direction: column; min-height: 0;
+      width: 100%; background: #0f172a;
+      border: 1px solid #2b3a55; border-radius: 12px; padding: 10px 12px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.55);
+    }
+    .cut2d-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .cut2d-title { font-size: 13.5px; font-weight: 800; color: #00e5ff; }
+    .cut2d-sub { font-size: 11px; color: var(--text-muted); }
+    .cut2d-canvas-wrap {
+      flex: 1; min-height: 0; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f172a; border-radius: 10px; overflow: hidden;
+    }
+    .cut2d-img-box {
+      position: relative; display: inline-flex;
+      max-width: 72%; max-height: 94%;
+    }
+    .cut2d-img-box img {
+      display: block; max-width: 100%; max-height: calc(100vh - 210px);
+      width: auto; height: auto; border-radius: 8px; user-select: none;
+    }
+    .cut2d-svg-overlay {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 6;
+    }
+    .cut2d-chips-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 12;
+    }
+    .cut2d-switcher { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cut2d-tab {
+      background: #182133; color: #94a3b8; border: 1px solid #263248;
+      padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .cut2d-tab.active { background: #00e5ff; color: #031521; border-color: #00e5ff; }
+
+    /* Loader Overlay */
+    .loader-overlay {
+      position: absolute; inset: 0; background: rgba(9, 13, 20, 0.86);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; z-index: 50; backdrop-filter: blur(4px);
+    }
+    .loader-overlay.hidden { display: none; }
+    .spinner {
+      width: 38px; height: 38px; border: 3px solid rgba(0, 229, 255, 0.2);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Cut-Section Floating Bar (3D only) */
+    .cut-panel {
+      position: absolute; bottom: 32px; left: 14px; z-index: 26;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(0, 229, 255, 0.45);
+      border-radius: 10px; padding: 6px 10px; display: flex; align-items: center;
+      gap: 6px; flex-wrap: wrap;
+    }
+    .cut-panel.hidden { display: none; }
+    .cut-label { font-size: 11px; font-weight: 800; color: #00e5ff; text-transform: uppercase; }
+    .cut-btn {
+      background: var(--bg-card); color: var(--text-muted);
+      border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .cut-btn.active { background: var(--accent); color: #031521; border-color: var(--accent); }
+    .cut-slider { width: 95px; accent-color: var(--accent); cursor: pointer; }
+
+    .dissect-bar {
+      position: absolute; bottom: 32px; right: 14px; z-index: 25; display: flex; gap: 6px;
+    }
+    .dissect-bar.hidden { display: none; }
+    .dissect-btn {
+      background: rgba(15, 23, 42, 0.9); color: #e2e8f0;
+      border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .dissect-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Callout Chips */
+    .callout-chip {
+      position: absolute; pointer-events: auto; transform: translate(-50%, -50%);
+      padding: 4px 9px; border-radius: 7px; background: rgba(10, 15, 28, 0.95);
+      border: 2px solid #94a3b8; color: #ffffff; font-size: 11.5px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+      display: flex; align-items: center; gap: 6px; user-select: none;
+    }
+    .callout-chip.selected {
+      background: #0369a1; border-color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(0,229,255,0.6); z-index: 30;
+    }
+    .chip-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .callout-chip.masked {
+      background: rgba(30, 41, 59, 0.97); border-style: dashed;
+      color: #cbd5e1; min-width: 82px; justify-content: center;
+    }
+    .callout-chip.quiz-target {
+      border: 2px solid #00e5ff !important; font-size: 13px; padding: 7px 14px;
+      animation: pulseQuiz 1.5s infinite; z-index: 40;
+    }
+    .callout-chip.quiz-revealed {
+      border: 2px solid #22c55e !important; background: #14532d;
+      font-size: 13px; padding: 7px 14px; z-index: 40;
+    }
+    @keyframes pulseQuiz {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.6); }
+      50% { box-shadow: 0 0 0 8px rgba(0, 229, 255, 0); }
+    }
+
+    /* HUD Banners */
+    .hud-banner {
+      position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+      width: min(92%, 700px); background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 13px;
+      z-index: 35; box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .hud-banner.hidden { display: none; }
+    .hud-badge { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+    .hud-badge.review { background: #7c3aed; color: #fff; }
+    .hud-badge.quiz { background: #0284c7; color: #fff; }
+    .hud-btn {
+      background: var(--bg-card); color: var(--text-main);
+      border: 1px solid var(--border); padding: 5px 11px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .hud-btn.primary { background: var(--accent); color: #031521; border-color: var(--accent); }
+    .hud-btn.accent { background: var(--success); color: #052e16; border-color: var(--success); font-weight: 700; }
+    .hud-btn.hidden { display: none; }
+    .quiz-hud { flex-direction: column; align-items: stretch; gap: 7px; }
+    .quiz-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .quiz-controls { display: flex; gap: 7px; flex-wrap: wrap; }
+    .quiz-hint-box {
+      background: rgba(255, 230, 0, 0.12); border: 1px solid rgba(255, 230, 0, 0.4);
+      color: #fef08a; padding: 6px 10px; border-radius: 7px; font-size: 12px;
+    }
+    .quiz-hint-box.hidden { display: none; }
+
+    .viewport-legend {
+      position: absolute; bottom: 7px; left: 14px; right: 14px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 11px; color: var(--text-muted); pointer-events: none; z-index: 22;
+    }
+    .hint-controls { margin-left: auto; opacity: 0.85; }
+
+    /* Right Side Study Panel (4 Tabs!) */
+    .side-panel {
+      width: 440px; min-width: 260px; max-width: 82vw; background: var(--bg-panel);
+      display: flex; flex-direction: column;
+      min-height: 0; z-index: 20; flex-shrink: 0;
+    }
+    .panel-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: #0c121e; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .panel-tab {
+      background: transparent; color: var(--text-muted); border: none;
+      border-bottom: 2px solid transparent; padding: 10px 4px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .panel-tab.active {
+      color: var(--accent); border-bottom-color: var(--accent);
+      background: rgba(0, 229, 255, 0.07);
+    }
+    .panel-content { display: none; flex: 1; overflow-y: auto; padding: 14px; }
+    .panel-content.active { display: block; }
+
+    /* Concise Study Notes Styling */
+    .note-section {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 11px;
+    }
+    .note-section h4 {
+      font-size: 13.5px; font-weight: 800; color: #00e5ff;
+      margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px solid var(--border);
+    }
+    .note-section ul { padding-left: 17px; display: flex; flex-direction: column; gap: 5px; }
+    .note-section li { font-size: 12.5px; line-height: 1.48; color: #e2e8f0; }
+    .note-section li strong { color: #ffe600; }
+    .note-table {
+      width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px;
+    }
+    .note-table th, .note-table td {
+      border: 1px solid #2b3a55; padding: 6px 7px; text-align: left; vertical-align: top;
+    }
+    .note-table th { background: #0f172a; color: #00e5ff; font-weight: 800; }
+    .note-table td { color: #e2e8f0; }
+    .written-box {
+      background: linear-gradient(135deg, rgba(255, 230, 0, 0.11), rgba(255, 122, 0, 0.08));
+      border: 1.5px solid #ffe600; border-radius: 10px; padding: 11px 12px; margin-bottom: 11px;
+    }
+    .written-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; flex-wrap: wrap; margin-bottom: 6px; padding-bottom: 5px;
+      border-bottom: 1px dashed rgba(255, 230, 0, 0.35);
+    }
+    .written-badge {
+      background: #ffe600; color: #090d14; font-size: 10px; font-weight: 900;
+      padding: 2px 7px; border-radius: 5px; letter-spacing: 0.3px;
+    }
+    .written-meta { font-size: 10.5px; color: #fde047; font-weight: 700; }
+    .written-q { font-size: 13px; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+    .written-box ul { padding-left: 17px; display: flex; flex-direction: column; gap: 4px; }
+    .written-box li { font-size: 12.5px; line-height: 1.46; color: #f8fafc; }
+    .written-box li strong { color: #00e5ff; }
+    .mcq-filter-bar { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+    .mcq-filter-btn {
+      background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mcq-filter-btn.active { background: var(--accent); color: #031521; border-color: var(--accent); }
+
+    /* Part Info Card */
+    .structure-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px; margin-bottom: 12px;
+    }
+    .struct-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .struct-title { font-size: 15.5px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .struct-swatch { width: 13px; height: 13px; border-radius: 4px; flex-shrink: 0; }
+    .struct-summary { font-size: 12.5px; color: #e2e8f0; line-height: 1.46; margin-bottom: 9px; }
+    .info-block {
+      margin-bottom: 8px; padding: 7px 9px; border-radius: 7px;
+      background: rgba(9, 13, 20, 0.6); border-left: 3px solid var(--border);
+    }
+    .info-block.artery { border-left-color: #ff2a2a; }
+    .info-block.vein { border-left-color: #2979ff; }
+    .info-block.nerve { border-left-color: #ffe600; }
+    .info-block.lymph { border-left-color: #39ff14; }
+    .info-block.relations { border-left-color: #b366ff; }
+    .info-block.clinical { border-left-color: #ff2e93; background: rgba(255, 46, 147, 0.08); }
+    .info-block-label { font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 2px; color: #94a3b8; }
+    .info-block-body { font-size: 12.5px; line-height: 1.44; color: #f8fafc; }
+
+    .quick-list { display: flex; flex-direction: column; gap: 5px; }
+    .quick-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px;
+      border-radius: 8px; background: var(--bg-card); border: 1px solid transparent;
+      color: #f1f5f9; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .quick-item:hover { background: var(--bg-hover); }
+    .quick-item.active { border-color: var(--accent); background: rgba(0, 229, 255, 0.12); }
+    .quick-item.hidden-mesh { opacity: 0.4; text-decoration: line-through; }
+    .q-left { display: flex; align-items: center; gap: 8px; }
+    .q-dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+    .eye-toggle { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; }
+
+    /* High-Yield */
+    .hy-list { display: flex; flex-direction: column; gap: 9px; }
+    .hy-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent); border-radius: 9px; padding: 10px 12px;
+    }
+    .hy-card.trap { border-left-color: var(--danger); background: rgba(255, 59, 92, 0.08); }
+    .hy-card-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .hy-card-title { font-size: 12.5px; font-weight: 800; color: #fff; }
+    .hy-badge { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(0,229,255,0.16); color: #00e5ff; }
+    .hy-card.trap .hy-badge { background: rgba(255, 59, 92, 0.25); color: #fda4af; }
+    .hy-card p { font-size: 12.5px; line-height: 1.46; color: #cbd5e1; }
+
+    /* MCQs */
+    .mcq-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .mcq-score { font-size: 12px; color: var(--accent); font-weight: 700; }
+    .mcq-list { display: flex; flex-direction: column; gap: 10px; }
+    .mcq-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+    .mcq-q { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
+    .mcq-options { display: flex; flex-direction: column; gap: 5px; }
+    .mcq-opt {
+      background: rgba(9, 13, 20, 0.7); border: 1px solid var(--border);
+      color: #e2e8f0; padding: 7px 10px; border-radius: 7px; font-size: 12px; text-align: left; cursor: pointer;
+    }
+    .mcq-opt.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--success); color: #bbf7d0; font-weight: 700; }
+    .mcq-opt.wrong { background: rgba(255, 59, 92, 0.2); border-color: var(--danger); color: #fecdd3; }
+    .mcq-explain { margin-top: 7px; padding: 6px 9px; border-radius: 6px; background: rgba(0, 229, 255, 0.1); color: #bae6fd; font-size: 11.5px; }
+
+    @media (max-width: 960px) {
+      .mobile-only { display: inline-flex; }
+      .side-panel {
+        position: absolute; top: 0; right: 0; bottom: 0;
+        width: min(92vw, 420px); max-width: 92vw;
+        transform: translateX(100%); transition: transform 0.25s ease;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.65);
+      }
+      .side-panel.open { transform: translateX(0); }
+      .hint-controls { display: none; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="data/all_mcqs.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>Anatomy &amp; Embryology Studio</h1>
+          <span class="subtitle">Organized by Exam Lessons • Study Notes + 3D NIH Models + 2D Transverse Cuts</span>
+        </div>
+      </div>
+
+      <div class="mode-switcher">
+        <button class="mode-btn active" data-mode="study">👁 Study</button>
+        <button class="mode-btn" data-mode="review">🙈 Review</button>
+        <button class="mode-btn" data-mode="quiz">🎯 Guided Quiz</button>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="layout-switcher" title="Switch layout or drag the center divider">
+          <button class="layout-btn" data-layout="visual">🧊 Visual Only</button>
+          <button class="layout-btn active" data-layout="split">◫ Split</button>
+          <button class="layout-btn" data-layout="notes">📖 Notes Only</button>
+        </div>
+        <button id="btn-reset-cam" class="icon-btn">↺ Reset</button>
+        <button id="btn-toggle-panel" class="icon-btn mobile-only">📖 Notes</button>
+      </div>
+    </header>
+
+    <!-- LESSON-BASED NAVIGATION (ONLY INCLUDED EXAM LESSONS!) -->
+    <nav class="lesson-bar">
+      <div class="lesson-tabs" id="lesson-tabs">
+        <button class="lesson-tab active" data-lesson="female"><span class="tab-num">1</span> Female Repro</button>
+        <button class="lesson-tab" data-lesson="pelvis"><span class="tab-num">2</span> Pelvis, Perineum &amp; Vessels/Nerves</button>
+        <button class="lesson-tab" data-lesson="week3"><span class="tab-num">3</span> Embryo: 3rd Week &amp; Folding</button>
+        <button class="lesson-tab" data-lesson="placenta"><span class="tab-num">4</span> Fetal Membranes &amp; Placenta</button>
+        <button class="lesson-tab" data-lesson="urogenital"><span class="tab-num">5</span> Embryo: Urinary &amp; Genital</button>
+        <button class="lesson-tab" data-lesson="gut_pharynx"><span class="tab-num">6</span> Embryo: Gut &amp; Pharyngeal</button>
+        <button class="lesson-tab" data-lesson="cvs"><span class="tab-num">7</span> Embryo: CVS &amp; Heart</button>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <section class="viewport-wrap" id="viewport-wrap">
+        <!-- View Mode Toggle inside each Lesson: 3D Model(s) vs 2D Transverse Cut -->
+        <div class="view-subbar">
+          <div class="view-toggle-group" id="view-toggle-group">
+            <button class="view-btn active" id="btn-view-3d">🧊 3D Model</button>
+            <button class="view-btn hidden" id="btn-view-3d-alt">🧊 3D Model 2</button>
+            <button class="view-btn" id="btn-view-2d">📐 2D Transverse Cut</button>
+          </div>
+          <div class="layer-toggles" id="controls-3d-only">
+            <label class="layer-pill"><input type="checkbox" id="toggle-colorcode" checked /> 🎨 Vivid Colors</label>
+            <label class="layer-pill"><input type="checkbox" id="toggle-nv" checked /> 🩸 Arteries &amp; Nerves</label>
+            <label class="layer-pill"><input type="checkbox" id="toggle-callouts" checked /> Labels</label>
+            <label class="layer-pill"><input type="checkbox" id="toggle-xray" /> X-Ray</label>
+          </div>
+        </div>
+
+        <canvas id="three-canvas"></canvas>
+        <svg id="callout-svg" class="callout-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="callout-layer" class="callout-layer"></div>
+
+        <!-- Interactive 2D Medical Illustration with 3D-Style Leader Lines, Review & Quiz -->
+        <div id="cut2d-stage" class="cut2d-stage hidden">
+          <div class="cut2d-card">
+            <div class="cut2d-header">
+              <div>
+                <div class="cut2d-title" id="cut2d-title">Interactive 2D Medical Cut</div>
+                <div class="cut2d-sub">Click any label to inspect details • Works with 🙈 Review &amp; 🎯 Guided Quiz!</div>
+              </div>
+              <div class="cut2d-switcher" id="cut2d-switcher"></div>
+            </div>
+            <div class="cut2d-canvas-wrap" id="cut2d-canvas-wrap">
+              <div class="cut2d-img-box" id="cut2d-img-box">
+                <img id="cut2d-img" src="" alt="2D Anatomical Cut" />
+              </div>
+              <svg id="cut2d-svg" class="cut2d-svg-overlay" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="cut2d-chips" class="cut2d-chips-layer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loader -->
+        <div id="loader-overlay" class="loader-overlay hidden">
+          <div class="spinner"></div>
+          <div class="loader-text" id="loader-text">Loading real NIH 3D model...</div>
+          <div class="loader-sub" id="loader-sub">Applying vivid high-contrast memory colors</div>
+        </div>
+
+        <!-- 3D Cut-Section Control Bar -->
+        <div class="cut-panel" id="cut-panel">
+          <span class="cut-label">🔪 3D Cut</span>
+          <button class="cut-btn active" data-cut="off">Off</button>
+          <button class="cut-btn" data-cut="coronal">Coronal</button>
+          <button class="cut-btn" data-cut="sagittal">Sagittal</button>
+          <button class="cut-btn" data-cut="axial">Axial</button>
+          <input type="range" id="cut-slider" class="cut-slider" min="-2.4" max="2.4" step="0.05" value="0" disabled />
+          <button class="cut-btn" id="btn-cut-flip">⇄ Flip</button>
+        </div>
+
+        <div class="dissect-bar" id="dissect-bar">
+          <button id="btn-hide-selected" class="dissect-btn" disabled>✂ Hide Part</button>
+          <button id="btn-show-all-parts" class="dissect-btn">👁 Show All</button>
+        </div>
+
+        <!-- Review HUD -->
+        <div id="review-hud" class="hud-banner hidden">
+          <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
+            <span class="hud-badge review">REVIEW MODE</span>
+            <span id="review-progress">Click any hidden label on 3D or 2D Cut to reveal</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-hide-all" class="hud-btn">Hide All</button>
+            <button id="btn-reveal-all" class="hud-btn">Reveal All</button>
+          </div>
+        </div>
+
+        <!-- Guided Quiz HUD -->
+        <div id="quiz-hud" class="hud-banner quiz-hud hidden">
+          <div class="quiz-top">
+            <span class="hud-badge quiz">GUIDED QUIZ</span>
+            <span id="quiz-counter">1 / 10</span>
+            <span class="quiz-prompt" id="quiz-prompt">What is this highlighted structure? Click the hidden label or 3D part.</span>
+          </div>
+          <div class="quiz-controls">
+            <button id="btn-quiz-hint" class="hud-btn">💡 Hint</button>
+            <button id="btn-quiz-reveal" class="hud-btn primary">Reveal Answer</button>
+            <button id="btn-quiz-next" class="hud-btn accent hidden">Next Structure →</button>
+            <button id="btn-quiz-shuffle" class="hud-btn">🔀 Shuffle</button>
+          </div>
+          <div id="quiz-hint-box" class="quiz-hint-box hidden"></div>
+        </div>
+
+        <div class="viewport-legend">
+          <span id="source-text">Lesson View</span>
+          <span class="hint-controls">Switch between 🧊 3D Model &amp; 📐 2D Transverse Cut anytime!</span>
+        </div>
+      </section>
+
+      <!-- Draggable Split Resizer -->
+      <div class="resizer" id="panel-resizer" title="Drag left/right to resize 3D &amp; Notes panels"></div>
+
+      <!-- Right Side Study Panel (4 Tabs: Study Notes FIRST so you can study directly!) -->
+      <aside class="side-panel" id="side-panel">
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-tab="notes">📖 Study Notes</button>
+          <button class="panel-tab" data-tab="info">🔍 Part Info</button>
+          <button class="panel-tab" data-tab="highyield">⚡ High-Yield</button>
+          <button class="panel-tab" data-tab="mcq">✅ MCQs</button>
+        </div>
+
+        <div class="panel-content active" id="tab-notes"></div>
+
+        <div class="panel-content" id="tab-info">
+          <div id="structure-card" class="structure-card"></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-bottom:7px;">
+            <span>Color-Coded 3D Parts</span>
+            <span id="structure-count">0</span>
+          </div>
+          <div id="quick-structure-list" class="quick-list"></div>
+        </div>
+
+        <div class="panel-content" id="tab-highyield">
+          <h3 id="hy-title" style="font-size:14.5px;margin-bottom:10px;">High-Yield Exam Traps</h3>
+          <div id="hy-list" class="hy-list"></div>
+        </div>
+
+        <div class="panel-content" id="tab-mcq">
+          <div class="mcq-header">
+            <div>
+              <h3 style="font-size:14px;">All Lesson MCQs (Dr. Mosafer Bank)</h3>
+              <span id="mcq-score" class="mcq-score">Score: 0 / 0</span>
+            </div>
+            <button id="btn-reset-mcq" class="hud-btn">Reset</button>
+          </div>
+          <div class="mcq-filter-bar" id="mcq-filter-bar">
+            <button class="mcq-filter-btn active" data-filter="all">All</button>
+            <button class="mcq-filter-btn" data-filter="unanswered">Unanswered</button>
+            <button class="mcq-filter-btn" data-filter="wrong">Wrong Only</button>
+          </div>
+          <div id="mcq-list" class="mcq-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+  (function() {
+    // ============================================================
+    // VIVID, UNMISTAKABLE HIGH-CONTRAST COLOR PALETTE (NOT MUDDY!)
+    // ============================================================
+    const VIVID_PALETTE = [
+      '#00E5FF', // Electric Cyan
+      '#FFE600', // Bright Canary Yellow
+      '#FF2E93', // Hot Magenta
+      '#39FF14', // Vivid Lime Green
+      '#FF7A00', // Bright Orange
+      '#B366FF', // Electric Purple
+      '#00FFA3', // Bright Mint
+      '#FF4D6D', // Vivid Coral
+      '#4D94FF', // Bright Sky Blue
+      '#D4FF00', // Acid Yellow-Green
+      '#FF66F0', // Neon Pink
+      '#00C2FF'  // Vivid Azure
+    ];
+
+    // 7 Ultra-Detailed, Text-Free Netter/Langman 2D Medical Cuts with Interactive Leader Lines!
+    const REAL_2D_DIAGRAMS = {
+      female: [
+        {
+          label: 'Interactive Coronal Cut',
+          title: '2D Coronal Cut — Uterus, Tubes, Ovaries, Ligaments & Uterine A. over Ureter',
+          src: 'images/cut2d_female.jpg',
+          hotspots: [
+            { id: 'f_fundus', name: 'Fundus of Uterus', x: 50, y: 23, color: '#FF2E93', kb: { summary: 'Dome-shaped upper uterus ABOVE the openings of the uterine tubes.', arterial: 'Uterine A. + Ovarian A.', lymphatics: 'Para-aortic & superficial inguinal nodes.' } },
+            { id: 'f_cavity', name: 'Endometrial Cavity (Triangular)', x: 50, y: 41, color: '#FFE600', kb: { summary: 'Triangular uterine cavity lined by endometrium; narrows below at the Internal Os.' } },
+            { id: 'f_myo', name: 'Myometrium (Thick Muscular Wall)', x: 42, y: 47, color: '#FF4D6D', kb: { summary: 'Thick smooth muscle wall of the piriform uterus (30–40 g); normally anteverted & anteflexed.' } },
+            { id: 'f_ampulla', name: 'Uterine Tube — Ampulla', x: 82, y: 19, color: '#39FF14', kb: { summary: 'Widest, longest part of the 10 cm fallopian tube.', clinical: 'MEGA MCQ: Most common site of FERTILIZATION (and ectopic pregnancy)!' } },
+            { id: 'f_fimbria', name: 'Infundibulum & Fimbriae', x: 89, y: 34, color: '#00FFA3', kb: { summary: 'Funnel-shaped lateral opening into peritoneal cavity; finger-like fimbriae pick up the ovum.' } },
+            { id: 'f_ovary_sec', name: 'Ovary (Sectioned — Follicles)', x: 21, y: 39, color: '#FF7A00', kb: { summary: 'Almond-shaped (4×2×1 cm), grayish-pink, lies in Ovarian Fossa; NOT between 2 layers of broad ligament!', venous: 'Right Ovarian V. → IVC | Left Ovarian V. → Left Renal Vein.' } },
+            { id: 'f_ov_lig', name: 'Ovarian Ligament', x: 69, y: 35, color: '#B366FF', kb: { summary: 'Connects medial pole of ovary to lateral uterine horn (remnant of upper gubernaculum).' } },
+            { id: 'f_susp', name: 'Suspensory Ligament & Ovarian Vessels', x: 87, y: 13, color: '#2979FF', kb: { summary: 'Attaches lateral pole of ovary to lateral pelvic wall; transmits Ovarian Artery (aorta L2) & Ovarian Vein.' } },
+            { id: 'f_broad', name: 'Broad Ligament (Mesometrium)', x: 70, y: 50, color: '#00E5FF', kb: { summary: 'Double peritoneal fold: Mesometrium + Mesosalpinx + Mesovarium. TRAP: Ovary is NOT between its 2 layers!' } },
+            { id: 'f_uta', name: 'Uterine Artery (OVER Ureter!)', x: 68, y: 59, color: '#FF2A2A', kb: { summary: 'Branch of Ant. Division of Internal Iliac A.', clinical: 'MEGA SURGICAL TRAP: Crosses SUPERIOR to Ureter ("Water under the bridge") 2 cm lateral to cervix!' } },
+            { id: 'f_ureter', name: 'Ureter ("Water under bridge")', x: 67, y: 69, color: '#FFE600', kb: { summary: 'Passes INFERIOR to Uterine Artery 2 cm lateral to cervix; at high risk of ligation during hysterectomy.' } },
+            { id: 'f_cervix', name: 'Cervix & Cervical Canal', x: 50, y: 61, color: '#FF66F0', kb: { summary: '2.5 cm neck with Internal Os (above) & External Os (below); primary support = Cardinal Ligament.' } },
+            { id: 'f_vagina', name: 'Vagina & Lateral Fornices', x: 50, y: 79, color: '#00C2FF', kb: { summary: 'Anterior wall = 7.5 cm; Posterior wall = 9 cm; 4 fornices (Posterior fornix → Culdocentesis into Pouch of Douglas).' } }
+          ]
+        },
+        {
+          label: 'Sagittal Pelvis & Pouches',
+          title: '2D Midline Sagittal Cut — Anteversion, Pouch of Douglas & Culdocentesis',
+          src: 'images/cut2d_female_sagittal.jpg',
+          hotspots: [
+            { id: 'fs_ut', name: 'Uterus (Anteverted & Anteflexed)', x: 51, y: 40, color: '#FF2E93', kb: { summary: 'Rests forward over urinary bladder: Anteversion (~90° cervix-vagina) + Anteflexion (~120° body-cervix).' } },
+            { id: 'fs_vup', name: 'Vesicouterine Pouch', x: 43, y: 47, color: '#00E5FF', kb: { summary: 'Anterior shallow peritoneal pouch between uterus and superior surface of urinary bladder.' } },
+            { id: 'fs_doug', name: 'Rectouterine Pouch (of Douglas)', x: 63, y: 49, color: '#39FF14', kb: { summary: 'LOWEST point of female peritoneal cavity between uterus/posterior fornix and rectum!', clinical: 'Fluid/blood in ruptured ectopic pregnancy collects here → tapped via POSTERIOR FORNIX!' } },
+            { id: 'fs_pforn', name: 'Posterior Vaginal Fornix (Culdocentesis)', x: 61, y: 54, color: '#00FFA3', kb: { summary: 'Deepest of the 4 vaginal fornices; directly borders Pouch of Douglas → site of culdocentesis needle!' } },
+            { id: 'fs_blad', name: 'Urinary Bladder & Urethra', x: 41, y: 56, color: '#FFE600', kb: { summary: 'Lies anterior to uterus and anterior vaginal wall; female urethra (~4 cm) embedded in lower anterior vagina.' } },
+            { id: 'fs_pub', name: 'Symphysis Pubis', x: 28, y: 63, color: '#00C2FF', kb: { summary: 'Anterior midline cartilaginous joint of the bony pelvis.' } },
+            { id: 'fs_vag', name: 'Vagina (Ant: 7.5 cm / Post: 9 cm)', x: 52, y: 68, color: '#FF66F0', kb: { summary: 'Posterior wall (9 cm) is longer than anterior wall (7.5 cm) because cervix enters anterior wall.' } },
+            { id: 'fs_pb', name: 'Perineal Body', x: 56, y: 75, color: '#B366FF', kb: { summary: 'Central fibromuscular tendon between vagina and anal canal; supports posterior vaginal wall.' } },
+            { id: 'fs_rec', name: 'Rectum & Anal Canal', x: 68, y: 58, color: '#FF7A00', kb: { summary: 'Posterior relation separated from uterus & upper vagina by Pouch of Douglas.' } },
+            { id: 'fs_sac', name: 'Sacrum & Coccyx', x: 75, y: 40, color: '#D4FF00', kb: { summary: 'Posterior bony wall of the true pelvis.' } }
+          ]
+        }
+      ],
+      pelvis: [
+        {
+          label: 'Interactive Perineum Cut',
+          title: '2D Transverse/Inferior Cut — Diamond Female Perineum, Pouches & Pudendal N.',
+          src: 'images/cut2d_pelvis.jpg',
+          hotspots: [
+            { id: 'p_pubis', name: 'Symphysis Pubis (Anterior)', x: 50, y: 14, color: '#00E5FF', kb: { summary: 'Anterior apex of the diamond-shaped perineum & Urogenital Triangle.' } },
+            { id: 'p_clit', name: 'Clitoris (Homologous to Penis)', x: 50, y: 25, color: '#FF2E93', kb: { summary: 'Erectile organ at anterior vestibule; homologous to male penis. Supplied by Dorsal N. of clitoris (Pudendal).' } },
+            { id: 'p_ure', name: 'External Urethral Orifice', x: 50, y: 33, color: '#FFE600', kb: { summary: 'Opens into vestibule anterior to vaginal orifice.' } },
+            { id: 'p_vag', name: 'Vaginal Orifice', x: 50, y: 41, color: '#FF4D6D', kb: { summary: 'Partially closed by Hymen in a virgin; surrounded by Bulbospongiosus muscle.' } },
+            { id: 'p_bulb', name: 'Bulb of Vestibule & Bulbospongiosus', x: 58, y: 39, color: '#B366FF', kb: { summary: 'Erectile bulbs flanking vaginal orifice (homologous to corpus spongiosum), covered by Bulbospongiosus in Superficial Pouch.' } },
+            { id: 'p_bart', name: 'Bartholin’s (Greater Vestibular) Gland', x: 59, y: 48, color: '#FF7A00', kb: { summary: 'Lies in Superficial Perineal Pouch; opens into VESTIBULE.', clinical: 'MEGA MCQ: Homologous to Bulbourethral (Cowper’s) glands in males!' } },
+            { id: 'p_isch', name: 'Ischial Tuberosity', x: 13, y: 51, color: '#00C2FF', kb: { summary: 'Lateral angles of perineum; imaginary line between them divides Urogenital (Ant.) & Anal (Post.) triangles.' } },
+            { id: 'p_pud', name: 'Internal Pudendal A. & Pudendal N. (S2–S4)', x: 31, y: 56, color: '#FF2A2A', kb: { summary: 'Main artery & somatic nerve of perineum entering via Alcock’s canal.', clinical: 'EXAM TRAP: Pudendal Nerve Block is performed by palpating the ISCHIAL SPINE!' } },
+            { id: 'p_pb', name: 'Perineal Body', x: 50, y: 55, color: '#39FF14', kb: { summary: 'Central fibromuscular tendon between vagina & anal canal; anchors perineal muscles & Levator Ani.' } },
+            { id: 'p_anal', name: 'Anal Canal & External Anal Sphincter', x: 50, y: 66, color: '#FF7A00', kb: { summary: 'Lies in Posterior Anal Triangle; External sphincter supplied by Inferior Rectal N. (Pudendal S2–S4).' } },
+            { id: 'p_lev', name: 'Levator Ani (Pelvic Diaphragm)', x: 61, y: 63, color: '#00FFA3', kb: { summary: 'Puborectalis, Pubococcygeus, Iliococcygeus.', clinical: 'Most important dynamic support of uterus! AVOID incising in mediolateral episiotomy.' } },
+            { id: 'p_cocc', name: 'Coccyx (Posterior)', x: 50, y: 86, color: '#00E5FF', kb: { summary: 'Posterior apex of the diamond-shaped perineum & Anal Triangle.' } }
+          ]
+        },
+        {
+          label: 'Pelvic Arteries & Sacral Plexus',
+          title: '2D Medial Pelvic Wall — Internal Iliac Artery Divisions & Sacral Plexus (L4–S4)',
+          src: 'images/cut2d_pelvis_vessels.jpg',
+          hotspots: [
+            { id: 'pv_cia', name: 'Common Iliac Artery', x: 52, y: 24, color: '#FF2A2A', kb: { summary: 'Bifurcates at sacroiliac joint into External Iliac A. & Internal Iliac A.' } },
+            { id: 'pv_eia', name: 'External Iliac Artery', x: 65, y: 45, color: '#FF4D6D', kb: { summary: 'Runs along pelvic brim to continue beneath inguinal ligament as Femoral Artery.' } },
+            { id: 'pv_iia_p', name: 'Internal Iliac A. — Posterior Div. (ILS)', x: 44, y: 43, color: '#FF2A2A', kb: { summary: 'ONLY 3 branches ("ILS"): Iliolumbar, Lateral Sacral, Superior Gluteal arteries!' } },
+            { id: 'pv_iia_a', name: 'Internal Iliac A. — Anterior Div.', x: 55, y: 63, color: '#FF7A00', kb: { summary: 'Supplies pelvic viscera & perineum: Umbilical/Sup. Vesical, Obturator, Uterine, Vaginal, Middle Rectal, Internal Pudendal, Inferior Gluteal.' } },
+            { id: 'pv_sac', name: 'Sacral Plexus (L4–S4) on Piriformis', x: 40, y: 55, color: '#FFE600', kb: { summary: 'Lumbosacral trunk (L4–L5) + S1–S4 lying on anterior surface of Piriformis muscle.' } },
+            { id: 'pv_sci', name: 'Sciatic Nerve (L4–S3)', x: 35, y: 76, color: '#D4FF00', kb: { summary: 'Largest nerve in the body; exits pelvis via Greater Sciatic Foramen below Piriformis.' } },
+            { id: 'pv_obt', name: 'Obturator Nerve (L2–L4)', x: 65, y: 51, color: '#39FF14', kb: { summary: 'Runs across floor of Ovarian Fossa to exit Obturator Canal → irritation refers pain to MEDIAL THIGH!' } },
+            { id: 'pv_pir', name: 'Piriformis Muscle', x: 33, y: 52, color: '#FF2E93', kb: { summary: 'Posterior pelvic wall muscle; key landmark beneath Sacral Plexus.' } },
+            { id: 'pv_oi', name: 'Obturator Internus Muscle', x: 56, y: 70, color: '#B366FF', kb: { summary: 'Covers lateral pelvic wall & obturator membrane; forms lateral wall of Ischioanal Fossa.' } },
+            { id: 'pv_ss', name: 'Sacrospinous Lig. & Ischial Spine', x: 42, y: 65, color: '#00E5FF', kb: { summary: 'Pudendal nerve (S2–S4) hooks around Ischial Spine / Sacrospinous Ligament → site for PUDENDAL NERVE BLOCK!' } }
+          ]
+        }
+      ],
+      week3: [
+        {
+          label: '1. Primitive Streak (Dorsal)',
+          title: '2D Dorsal View (Day 15–16) — Primitive Streak, Hensen’s Node & Notochordal Process',
+          src: 'images/cut2d_week3_streak.jpg',
+          hotspots: [
+            { id: 'ws_oral', name: 'Oropharyngeal (Prochordal) Membrane', x: 50, y: 19, color: '#FFE600', kb: { summary: 'Cranial mesoderm-free zone where ectoderm & endoderm fuse tightly; limits cranial growth of notochord.' } },
+            { id: 'ws_noto', name: 'Notochordal Process', x: 50, y: 36, color: '#FF2E93', kb: { summary: 'Solid cellular cord growing cranially from Primitive Node; canalizes via Primitive Pit (neuro-enteric canal) → definitive Notochord.' } },
+            { id: 'ws_node', name: 'Primitive Node (Hensen’s) & Pit', x: 50, y: 50, color: '#00E5FF', kb: { summary: 'Rounded elevated cranial end of primitive streak surrounding Primitive Pit.' } },
+            { id: 'ws_strk', name: 'Primitive Streak (Day 15)', x: 50, y: 66, color: '#4D94FF', kb: { summary: 'Midline caudal epiblast thickening starting Gastrulation; disappears end of 4th week (remnant → Sacrococcygeal teratoma!).' } },
+            { id: 'ws_clo', name: 'Cloacal Membrane (Caudal)', x: 50, y: 83, color: '#FF7A00', kb: { summary: 'Caudal mesoderm-free zone where ectoderm & endoderm fuse tightly.' } },
+            { id: 'ws_meso', name: 'Migrating Intraembryonic Mesoderm', x: 67, y: 62, color: '#FF2A2A', kb: { summary: 'Day 16: Epiblast cells migrate through primitive streak to form middle germ layer between ectoderm & endoderm.' } },
+            { id: 'ws_endo', name: 'Embryonic Endoderm (Day 15)', x: 73, y: 63, color: '#FFE600', kb: { summary: 'Formed by migrating epiblast cells displacing the hypoblast!' } }
+          ]
+        },
+        {
+          label: '2. Day 17 Transverse Cut',
+          title: '2D Transverse Cut — Trilaminar Disc, Neurulation & 3 Subdivisions of Mesoderm',
+          src: 'images/cut2d_week3.jpg',
+          hotspots: [
+            { id: 'w_amnion', name: 'Amniotic Cavity', x: 50, y: 20, color: '#00E5FF', kb: { summary: 'Fluid-filled dorsal cavity arching above the embryonic disc.' } },
+            { id: 'w_ecto', name: 'Surface Ectoderm (from Epiblast)', x: 23, y: 51, color: '#00C2FF', kb: { summary: 'Remaining epiblast after gastrulation; forms epidermis, hair, nails, lens, enamel.' } },
+            { id: 'w_nfold', name: 'Neural Fold', x: 43, y: 35, color: '#4D94FF', kb: { summary: 'Elevated margins of the neural plate that fuse dorsally to close the Neural Tube.' } },
+            { id: 'w_ngroove', name: 'Neural Groove (Neuroectoderm)', x: 50, y: 47, color: '#B366FF', kb: { summary: 'Induced by the underlying Notochord; closes to form the Neural Tube (CNS: Brain & Spinal Cord).' } },
+            { id: 'w_ncrest', name: 'Neural Crest Cells', x: 58, y: 42, color: '#39FF14', kb: { summary: 'Separate from tips of neural folds to lie dorsolateral to neural tube → DRG, autonomic ganglia, adrenal medulla, melanocytes, spiral AP septum!' } },
+            { id: 'w_noto', name: 'Notochord (Midline Axis)', x: 50, y: 61, color: '#FF2E93', kb: { summary: 'From primitive node; induces Neural Tube.', clinical: 'FATE: Nucleus Pulposus of IV discs + Apical Ligament of Dens (C2)!' } },
+            { id: 'w_parax', name: 'Paraxial Mesoderm (Somites)', x: 60, y: 57, color: '#FF7A00', kb: { summary: '1st pair at DAY 20 (3/day → 42–44 pairs). Splits into: Sclerotome (vertebrae/ribs), Myotome (skeletal muscle), Dermatome (dermis).' } },
+            { id: 'w_inter', name: 'Intermediate Mesoderm', x: 67, y: 59, color: '#D4FF00', kb: { summary: 'Lies between paraxial & lateral plate mesoderm → forms the UROGENITAL SYSTEM (kidneys & gonads)!' } },
+            { id: 'w_lat', name: 'Lateral Plate Mesoderm & Coelom', x: 78, y: 57, color: '#FF2A2A', kb: { summary: 'Splits around U-shaped Intraembryonic Coelom → Serous membranes (Pericardium, Pleura, Peritoneum) & body wall.' } },
+            { id: 'w_endo', name: 'Embryonic Endoderm (Yolk Sac)', x: 50, y: 68, color: '#FFE600', kb: { summary: 'Formed Day 15 by epiblast displacing hypoblast → lines gut tube, respiratory tract, bladder epithelium.' } }
+          ]
+        },
+        {
+          label: '3. Final Embryonic Folding',
+          title: '2D Sagittal Cut (Final Stage, 4th Week) — Folded Cylindrical Embryo & Gut Tube',
+          src: 'images/cut2d_week3_folding.jpg',
+          hotspots: [
+            { id: 'wf_amn', name: 'Amniotic Cavity (Surrounds Embryo)', x: 50, y: 12, color: '#00E5FF', kb: { summary: 'After craniocaudal & lateral folding (3rd→4th wk), amnion surrounds the entire embryo.' } },
+            { id: 'wf_nt', name: 'Neural Tube (Brain & Spinal Cord)', x: 35, y: 22, color: '#B366FF', kb: { summary: 'Rapid dorsal growth of neural tube drives ventral head & tail folding.' } },
+            { id: 'wf_noto', name: 'Notochord', x: 51, y: 27, color: '#FF2E93', kb: { summary: 'Central axis ventral to neural tube; persists as Nucleus Pulposus & Apical Ligament of Dens.' } },
+            { id: 'wf_fg', name: 'Foregut & Oropharyngeal Membrane', x: 35, y: 39, color: '#FFE600', kb: { summary: 'Dorsal yolk sac incorporated by head fold → esophagus, stomach, liver, pancreas, upper duodenum, lung bud.' } },
+            { id: 'wf_hrt', name: 'Developing Heart & Pericardium', x: 44, y: 47, color: '#FF2A2A', kb: { summary: 'Head fold swings the heart & septum transversum ventrally into the thoracic position!' } },
+            { id: 'wf_mg', name: 'Midgut & Vitelline Duct', x: 57, y: 55, color: '#FF7A00', kb: { summary: 'Communicates with yolk sac via narrow vitelline duct (remnant → Meckel’s diverticulum!).' } },
+            { id: 'wf_ys', name: 'Yolk Sac (Umbilical Vesicle)', x: 48, y: 82, color: '#D4FF00', kb: { summary: 'Pinched off ventrally outside the embryo during folding.' } },
+            { id: 'wf_hg', name: 'Hindgut & Cloacal Membrane', x: 70, y: 65, color: '#39FF14', kb: { summary: 'Formed by tail fold; terminates at cloacal membrane.' } },
+            { id: 'wf_all', name: 'Allantois (Connecting Stalk)', x: 64, y: 59, color: '#00FFA3', kb: { summary: 'Day 16 dorso-caudal diverticulum of yolk stalk → Urachus (median umbilical ligament).' } }
+          ]
+        }
+      ],
+      placenta: [
+        {
+          label: 'Interactive Placenta & Cord Cut',
+          title: '2D Cross-Section — Placenta, Umbilical Cord Vessels, Chorionic Villi & Decidua',
+          src: 'images/cut2d_placenta.jpg',
+          hotspots: [
+            { id: 'pl_ua', name: '2 Umbilical Arteries (Deoxygenated)', x: 52, y: 12, color: '#2979FF', kb: { summary: 'Thick-walled paired arteries carrying DEOXYGENATED blood from fetus → placenta.' } },
+            { id: 'pl_uv', name: '1 Left Umbilical Vein (Oxygenated)', x: 56, y: 11, color: '#FF2A2A', kb: { summary: 'Single larger vein carrying OXYGENATED blood from placenta → fetus (obliterates to Ligamentum Teres Hepatis).' } },
+            { id: 'pl_wj', name: 'Wharton’s Jelly (Umbilical Cord)', x: 49, y: 21, color: '#00E5FF', kb: { summary: 'Mucoid connective tissue protecting umbilical vessels (~50–55 cm cord).' } },
+            { id: 'pl_amn', name: 'Amnion & Chorionic Plate (Fetal)', x: 26, y: 32, color: '#00FFA3', kb: { summary: 'Smooth glistening fetal surface of placenta (Chorion Frondosum covered by Amnion).' } },
+            { id: 'pl_villi', name: 'Tertiary Chorionic Villi (Day 21)', x: 40, y: 55, color: '#FF2E93', kb: { summary: 'Primary (day 11–13) → Secondary (day 16: + mesoderm) → Tertiary (day 21: + fetal capillaries inside!).' } },
+            { id: 'pl_ivs', name: 'Intervillous Space (Maternal Blood)', x: 48, y: 45, color: '#FF4D6D', kb: { summary: 'Filled with maternal blood from spiral arteries bathing the chorionic villi (no direct mixing with fetal blood).' } },
+            { id: 'pl_sep', name: 'Placental Septum (15–20 Cotyledons)', x: 50, y: 68, color: '#FFE600', kb: { summary: 'Decidual septa dividing maternal surface into 15–20 lobules (cotyledons).' } },
+            { id: 'pl_dec', name: 'Decidua Basalis (Maternal Component)', x: 62, y: 74, color: '#FF7A00', kb: { summary: 'Maternal component of placenta (500 g, 15–25 cm, 3 cm thick).' } },
+            { id: 'pl_sp', name: 'Maternal Spiral Arteries', x: 42, y: 83, color: '#FF2A2A', kb: { summary: 'Coiled endometrial arteries spurting oxygenated maternal blood into intervillous space.' } },
+            { id: 'pl_ev', name: 'Endometrial Veins', x: 68, y: 82, color: '#2979FF', kb: { summary: 'Drain deoxygenated maternal blood out of the intervillous space.' } }
+          ]
+        },
+        {
+          label: 'Decidua & Chorion Layers',
+          title: '2D Pregnant Uterus Cut — Decidua Basalis / Capsularis / Parietalis & Chorion',
+          src: 'images/cut2d_decidua_clean.png',
+          hotspots: [
+            { id: 'pd_db', name: 'Decidua Basalis (Maternal Placenta)', x: 55, y: 20, color: '#FF7A00', kb: { summary: 'Endometrium between blastocyst and uterine wall → forms maternal component of placenta!' } },
+            { id: 'pd_cf', name: 'Chorion Frondosum (Fetal Placenta)', x: 64, y: 31, color: '#FF2E93', kb: { summary: 'Bushy villous chorion at embryonic pole → forms fetal component of placenta!' } },
+            { id: 'pd_dp', name: 'Decidua Parietalis', x: 24, y: 31, color: '#FFE600', kb: { summary: 'Lines the remaining non-implanted uterine wall; later fuses with decidua capsularis to obliterate uterine cavity.' } },
+            { id: 'pd_dc', name: 'Decidua Capsularis', x: 29, y: 47, color: '#B366FF', kb: { summary: 'Thin endometrial layer stretching between blastocyst and uterine cavity.' } },
+            { id: 'pd_cl', name: 'Chorion Laeve (Smooth Chorion)', x: 41, y: 55, color: '#00C2FF', kb: { summary: 'Smooth avillous chorion at abembryonic pole.' } },
+            { id: 'pd_ac', name: 'Amniotic Cavity', x: 49, y: 36, color: '#00E5FF', kb: { summary: '30 ml (10 wk) → 350 ml (20 wk) → 700–1000 ml (37 wk). Oligo <400 ml (renal agenesis); Poly >2000 ml (esophageal atresia/anencephaly).' } },
+            { id: 'pd_ys', name: 'Yolk Sac', x: 53, y: 51, color: '#39FF14', kb: { summary: 'Secondary yolk sac; gives rise to primitive gut & allantois (day 16).' } },
+            { id: 'pd_uc', name: 'Uterine Cavity', x: 62, y: 66, color: '#FF4D6D', kb: { summary: 'Gradually obliterated as decidua capsularis fuses with decidua parietalis.' } }
+          ]
+        }
+      ],
+      urogenital: [
+        {
+          label: 'Interactive Kidney & Bladder Cut',
+          title: '2D Coronal Cut — Kidney (Metanephros) & Urinary Bladder (Trigone & Urachus)',
+          src: 'images/cut2d_urogenital.jpg',
+          hotspots: [
+            { id: 'u_cort', name: 'Renal Cortex (Metanephric Blastema)', x: 22, y: 16, color: '#FF7A00', kb: { summary: 'Metanephric blastema forms all NEPHRONS (glomerulus, PCT, loop of Henle, DCT).' } },
+            { id: 'u_pyr', name: 'Renal Medullary Pyramid', x: 17, y: 31, color: '#FF2E93', kb: { summary: 'Contains collecting tubules (from Ureteric Bud) & loops of Henle.' } },
+            { id: 'u_cal', name: 'Minor & Major Calyces (Ureteric Bud)', x: 26, y: 44, color: '#FFE600', kb: { summary: 'Ureteric bud (outgrowth of mesonephric duct) forms ureter, renal pelvis, calyces & collecting tubules.' } },
+            { id: 'u_ra', name: 'Renal Artery (from Aorta L1–L2)', x: 41, y: 45, color: '#FF2A2A', kb: { summary: 'Supplies kidney; Horseshoe kidney gets trapped during ascent underneath the INFERIOR MESENTERIC ARTERY (IMA)!' } },
+            { id: 'u_rv', name: 'Renal Vein (→ IVC)', x: 41, y: 52, color: '#2979FF', kb: { summary: 'Left renal vein receives Left Ovarian & Left Suprarenal veins!' } },
+            { id: 'u_uret', name: 'Renal Pelvis & Ureter', x: 39.5, y: 69, color: '#D4FF00', kb: { summary: 'From Ureteric Bud. 3 constriction sites: Pelviureteric junction, Pelvic brim, Entering bladder.' } },
+            { id: 'u_urach', name: 'Urachus → Median Umbilical Lig.', x: 74, y: 18, color: '#B366FF', kb: { summary: 'Distal allantois (day 16). Anomalies: Urachal fistula (all open → urine at umbilicus), Urachal cyst (middle open), Urachal sinus.' } },
+            { id: 'u_wall', name: 'Detrusor Wall (Urogenital Sinus)', x: 88, y: 38, color: '#00E5FF', kb: { summary: 'Bladder epithelium = Urogenital sinus (ENDODERM). Nerve: Parasympathetic S2–S4 contracts detrusor.' } },
+            { id: 'u_trig', name: 'Smooth Trigone (Mesonephric Ducts)', x: 74, y: 62, color: '#39FF14', kb: { summary: 'EXAM TRAP: Smooth triangular trigone develops from absorbed caudal ends of MESONEPHRIC DUCTS (Mesoderm)!' } },
+            { id: 'u_uth', name: 'Urethra', x: 74, y: 83, color: '#FF66F0', kb: { summary: 'Female: Upper 4/5 vesicourethral canal, Lower 1/5 definitive urogenital sinus.' } }
+          ]
+        },
+        {
+          label: 'Uterine Anomalies (Müllerian)',
+          title: 'Congenital Uterine Anomalies (Paramesonephric / Müllerian Duct Fusion Defects)',
+          src: 'images/cut2d_uterine_anomalies_clean.png',
+          hotspots: [
+            { id: 'ua_norm', name: 'Normal Uterus (Complete Fusion)', x: 16, y: 28, color: '#39FF14', kb: { summary: 'Complete midline fusion of both paramesonephric (Müllerian) ducts + resorption of median septum.' } },
+            { id: 'ua_arc', name: 'Arcuate Uterus', x: 51, y: 26, color: '#00E5FF', kb: { summary: 'Mildest anomaly: slight midline indentation/depression of the uterine fundus.' } },
+            { id: 'ua_sep', name: 'Septate Uterus', x: 84, y: 28, color: '#FFE600', kb: { summary: 'External contour normal, but incomplete resorption of median septum leaves a longitudinal septum inside cavity.' } },
+            { id: 'ua_uni', name: 'Unicornuate Uterus', x: 16, y: 74, color: '#FF7A00', kb: { summary: 'Failure of development (agenesis) of ONE paramesonephric duct → single uterine horn.' } },
+            { id: 'ua_bic', name: 'Bicornuate Uterus', x: 50, y: 74, color: '#FF2E93', kb: { summary: 'Incomplete fusion of upper Müllerian ducts → heart-shaped uterus with 2 horns & 1 cervix.' } },
+            { id: 'ua_did', name: 'Uterus Didelphys (Double Uterus)', x: 84, y: 74, color: '#B366FF', kb: { summary: 'Complete failure of fusion of both Müllerian ducts → 2 separate uteri, 2 cervices (often double vagina).' } }
+          ]
+        }
+      ],
+      gut_pharynx: [
+        {
+          label: 'Interactive Pharyngeal Cut',
+          title: '2D Coronal Cut — Pharyngeal Arches (1–4), Pouches (1–4), Clefts & Thyroid',
+          src: 'images/cut2d_pharynx.jpg',
+          hotspots: [
+            { id: 'gp_a1', name: '1st Arch (CN V3 — Mastication)', x: 25, y: 21, color: '#FF2E93', kb: { summary: 'Mandibular N. (CN V3); muscles of mastication, malleus & incus (Meckel’s cartilage).' } },
+            { id: 'gp_c1', name: '1st Cleft → Ext. Auditory Meatus', x: 17, y: 32, color: '#00E5FF', kb: { summary: 'ONLY pharyngeal cleft that persists normally → External Auditory Meatus!' } },
+            { id: 'gp_p1', name: '1st Pouch → Middle Ear & Tube', x: 68, y: 32, color: '#FFE600', kb: { summary: 'Endodermal pouch forming tympanic cavity (middle ear) & auditory (Eustachian) tube.' } },
+            { id: 'gp_a2', name: '2nd Arch (CN VII — Facial)', x: 25, y: 40, color: '#FF7A00', kb: { summary: 'Facial N. (CN VII); muscles of facial expression, stapes, styloid process (Reichert’s cartilage).' } },
+            { id: 'gp_p2', name: '2nd Pouch → Palatine Tonsil', x: 67, y: 48, color: '#FFE600', kb: { summary: 'Forms palatine tonsillar fossa & crypts.' } },
+            { id: 'gp_cs', name: 'Cervical Sinus (Clefts 2–4 Flap)', x: 85, y: 53, color: '#00C2FF', kb: { summary: '2nd arch grows down over clefts 2–4; failure to obliterate → Branchial Cyst along anterior border of SCM!' } },
+            { id: 'gp_p3', name: '3rd Arch (CN IX) & 3rd Pouch', x: 71, y: 61, color: '#39FF14', kb: { summary: '3rd Arch = CN IX (stylopharyngeus). 3rd Pouch = THYMUS + INFERIOR PARATHYROID!' } },
+            { id: 'gp_p4', name: '4th Arch (CN X) & 4th Pouch', x: 70, y: 77, color: '#B366FF', kb: { summary: '4th/6th Arch = CN X (Vagus). 4th Pouch = SUPERIOR PARATHYROID (+ 5th Ultimobranchial → C-cells).' } },
+            { id: 'gp_thy', name: 'Thyroid Diverticulum (Foramen Caecum)', x: 49, y: 55, color: '#00FFA3', kb: { summary: 'Endodermal midline outgrowth from floor of pharynx (3rd wk) → descends via thyroglossal duct.' } }
+          ]
+        },
+        {
+          label: 'Palate Development (Coronal + Inferior)',
+          title: '2D Coronal & Inferior Cut — Primary Palate, Secondary Palatine Shelves & Nasal Septum',
+          src: 'images/cut2d_palate_clean.png',
+          hotspots: [
+            { id: 'pal_ns', name: 'Nasal Septum', x: 17, y: 42, color: '#00E5FF', kb: { summary: 'Grows downward from frontonasal prominence to fuse with the fused palatine shelves in the midline.' } },
+            { id: 'pal_sh', name: 'Secondary Palatine Shelves (Maxillary)', x: 24, y: 74, color: '#FF2E93', kb: { summary: 'Elevate horizontally above the tongue in 7th week and fuse in midline → failure causes CLEFT PALATE!' } },
+            { id: 'pal_tng', name: 'Developing Tongue', x: 18, y: 92, color: '#FF7A00', kb: { summary: 'Drops downward allowing the vertical palatine shelves to swing horizontally and fuse.' } },
+            { id: 'pal_pri', name: 'Primary Palate (Premaxilla)', x: 81, y: 41, color: '#FFE600', kb: { summary: 'Triangular anterior palate formed by union of Medial Nasal Prominences (intermaxillary segment); carries 4 upper incisors.' } },
+            { id: 'pal_sec', name: 'Secondary Palate (Midline Raphe)', x: 77, y: 69, color: '#39FF14', kb: { summary: 'Forms posterior hard & soft palate behind the incisive foramen.' } }
+          ]
+        }
+      ],
+      cvs: [
+        {
+          label: 'Interactive 4-Chamber Cut',
+          title: '2D Coronal Cut — Heart Chambers, Septa, Valves & Fetal Shunts',
+          src: 'images/cut2d_cvs.jpg',
+          hotspots: [
+            { id: 'h_aorta', name: 'Aortic Arch (Spiral AP Septum)', x: 52, y: 18, color: '#FF2A2A', kb: { summary: 'Formed with Pulmonary Trunk by neural-crest Spiral Aorticopulmonary Septum.', clinical: 'Non-spiral septum = TGA; No septum = Persistent Truncus Arteriosus!' } },
+            { id: 'h_lig', name: 'Ligamentum Arteriosum (Ductus Art.)', x: 55, y: 27, color: '#B366FF', kb: { summary: 'Remnant of fetal Ductus Arteriosus (shunted blood from Pulmonary Trunk → Aorta in fetus).' } },
+            { id: 'h_pt', name: 'Pulmonary Trunk', x: 53, y: 36, color: '#2979FF', kb: { summary: 'Arises from RV; narrowed in Tetralogy of Fallot (Pulmonary Stenosis)!' } },
+            { id: 'h_svc', name: 'Superior Vena Cava (SVC)', x: 32, y: 31, color: '#00C2FF', kb: { summary: 'Drains upper body venous blood into Right Atrium.' } },
+            { id: 'h_ra', name: 'Right Atrium & Fossa Ovalis', x: 32, y: 51, color: '#00E5FF', kb: { summary: 'Fossa ovalis = closed fetal Foramen Ovale. Most common ASD = Ostium Secundum defect.' } },
+            { id: 'h_tri', name: 'Tricuspid Valve', x: 37, y: 63, color: '#FFE600', kb: { summary: 'Right AV valve; Tricuspid atresia = congenital absence of right AV orifice.' } },
+            { id: 'h_rv', name: 'Right Ventricle (TOF → RVH)', x: 43, y: 74, color: '#4D94FF', kb: { summary: 'Hypertrophies in Tetralogy of Fallot (PROVe: PS, RVH, Overriding Aorta, VSD).' } },
+            { id: 'h_la', name: 'Left Atrium & Pulmonary Veins', x: 64, y: 47, color: '#FF2E93', kb: { summary: 'Receives 4 pulmonary veins carrying oxygenated blood from lungs.' } },
+            { id: 'h_mit', name: 'Mitral (Bicuspid) Valve', x: 66, y: 59, color: '#00FFA3', kb: { summary: 'Left AV valve with chordae tendineae & papillary muscles.' } },
+            { id: 'h_lv', name: 'Left Ventricle (Thick Myocardium)', x: 67, y: 75, color: '#FF4D6D', kb: { summary: 'Thickest chamber pumping systemic blood into the Aorta.' } },
+            { id: 'h_ivs', name: 'Interventricular Septum (Membranous VSD)', x: 56, y: 70, color: '#39FF14', kb: { summary: 'Upper thin Membranous part + lower thick Muscular part.', clinical: 'MEGA MCQ: Membranous VSD is the MOST COMMON congenital heart defect!' } }
+          ]
+        },
+        {
+          label: 'Tetralogy of Fallot (4 Features)',
+          title: '2D Coronal Cut — Tetralogy of Fallot (PROVe: PS, RVH, Overriding Aorta, VSD)',
+          src: 'images/cut2d_tof_clean.png',
+          hotspots: [
+            { id: 'tof_ps', name: '1. Pulmonary Stenosis (Narrowed)', x: 40, y: 54, color: '#00E5FF', kb: { summary: 'Narrowing of pulmonary outflow tract caused by unequal anterior/superior displacement of AP septum!' } },
+            { id: 'tof_oa', name: '2. Overriding Aorta', x: 42, y: 26, color: '#FF2A2A', kb: { summary: 'Wide aorta straddles the VSD, receiving blood from BOTH right and left ventricles.' } },
+            { id: 'tof_vsd', name: '3. Ventricular Septal Defect (VSD)', x: 55, y: 58, color: '#FFE600', kb: { summary: 'Large membranous VSD allowing right-to-left shunt (cyanosis / blue baby!).' } },
+            { id: 'tof_rvh', name: '4. Right Ventricular Hypertrophy (RVH)', x: 55, y: 84, color: '#FF2E93', kb: { summary: 'Markedly thickened RV wall from pumping against high resistance of pulmonary stenosis.' } }
+          ]
+        }
+      ]
+    };
+
+    // Helper kept for compatibility
+    function svgLabel() { return ''; }
+
+    // ============================================================
+    // 1. COMPLETE LESSON DATA (7 INCLUDED EXAM LESSONS!)
+    // ============================================================
+    const LESSONS = {
+      female: {
+        title: 'Lesson 1: Female Reproductive System',
+        model3d: {
+          label: '🧊 3D Uterus & Vessels',
+          urls: [
+            'https://cdn.humanatlas.io/digital-objects/ref-organ/uterus-female/latest/assets/3d-vh-f-uterus.glb',
+            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Uterus.glb'
+          ],
+          overlay: 'uterus'
+        },
+        cuts2d: [
+          {
+            title: '2D Coronal Cut — Uterus, Tube, Ovary, Ligaments & Ureter',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <!-- Broad Ligament sheet -->
+              <rect x="130" y="135" width="480" height="175" rx="16" fill="#B366FF" fill-opacity="0.22" stroke="#B366FF" stroke-width="2" stroke-dasharray="6,4"/>
+              <!-- Uterus outer wall (Myometrium) -->
+              <path d="M 285 95 Q 370 50 455 95 L 420 265 L 415 335 L 325 335 L 320 265 Z" fill="#FF2E93" fill-opacity="0.85" stroke="#ffffff" stroke-width="2"/>
+              <!-- Triangular Uterine Cavity (Endometrium) -->
+              <path d="M 325 120 L 415 120 L 380 245 L 380 325 L 360 325 L 360 245 Z" fill="#FFE600" stroke="#090d14" stroke-width="2"/>
+              <!-- Vagina & Fornices -->
+              <path d="M 305 315 L 320 405 L 420 405 L 435 315" fill="none" stroke="#00E5FF" stroke-width="14" stroke-linecap="round"/>
+              <!-- Fallopian Tubes -->
+              <path d="M 440 112 Q 525 90 580 120 Q 615 145 605 180" fill="none" stroke="#39FF14" stroke-width="14" stroke-linecap="round"/>
+              <path d="M 300 112 Q 215 90 160 120 Q 125 145 135 180" fill="none" stroke="#39FF14" stroke-width="14" stroke-linecap="round"/>
+              <!-- Ovaries -->
+              <ellipse cx="545" cy="195" rx="34" ry="20" fill="#FF7A00" stroke="#fff" stroke-width="2"/>
+              <ellipse cx="195" cy="195" rx="34" ry="20" fill="#FF7A00" stroke="#fff" stroke-width="2"/>
+              <!-- Ovarian Ligament -->
+              <line x1="440" y1="155" x2="512" y2="192" stroke="#00FFA3" stroke-width="6"/>
+              <!-- Round Ligament -->
+              <path d="M 298 155 Q 215 215 145 275" fill="none" stroke="#00C2FF" stroke-width="6"/>
+              <!-- Uterine Artery (RED) crossing SUPERIOR to Ureter (YELLOW)! -->
+              <path d="M 225 320 L 245 120" fill="none" stroke="#FFE600" stroke-width="7"/>
+              <path d="M 140 295 Q 245 290 315 270 Q 305 190 295 130" fill="none" stroke="#FF2A2A" stroke-width="7"/>
+              <!-- Cardinal Ligament -->
+              <line x1="422" y1="290" x2="565" y2="295" stroke="#B366FF" stroke-width="10"/>
+
+              ${svgLabel('f1', 370, 32, 370, 75, 'Fundus of Uterus', '#FF2E93', 150)}
+              ${svgLabel('f2', 595, 58, 550, 108, 'Ampulla (Fertilization)', '#39FF14', 175)}
+              ${svgLabel('f3', 635, 195, 578, 195, 'Ovary (4x2x1 cm)', '#FF7A00', 145)}
+              ${svgLabel('f4', 625, 295, 550, 295, 'Cardinal Ligament', '#B366FF', 150)}
+              ${svgLabel('f5', 110, 62, 195, 112, 'Uterine Tube (Mesosalpinx)', '#39FF14', 185)}
+              ${svgLabel('f6', 105, 195, 162, 195, 'Ovary (NOT in Broad Lig.)', '#FF7A00', 185)}
+              ${svgLabel('f7', 108, 250, 168, 255, 'Round Lig. → Labia Majora', '#00C2FF', 185)}
+              ${svgLabel('f8', 118, 345, 238, 293, 'Uterine A. OVER Ureter!', '#FF2A2A', 185)}
+              ${svgLabel('f9', 580, 385, 422, 345, 'Vaginal Fornices (4)', '#00E5FF', 165)}
+            </svg>`
+          },
+          {
+            title: '2D Sagittal Cut — Pouches, Anteversion & Culdocentesis',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <!-- Bladder (Anterior) -->
+              <ellipse cx="220" cy="250" rx="72" ry="52" fill="#FFE600" fill-opacity="0.85" stroke="#fff" stroke-width="2"/>
+              <path d="M 240 298 L 265 385" fill="none" stroke="#FFE600" stroke-width="12"/>
+              <!-- Anteverted Uterus resting on bladder -->
+              <path d="M 265 130 Q 345 90 385 150 L 365 235 L 330 235 L 315 170 Z" fill="#FF2E93" stroke="#fff" stroke-width="2"/>
+              <!-- Vagina (Ant 7.5 / Post 9 cm) -->
+              <path d="M 345 230 L 315 385" fill="none" stroke="#00E5FF" stroke-width="26"/>
+              <!-- Posterior Fornix dot -->
+              <circle cx="372" cy="238" r="14" fill="#39FF14" stroke="#fff" stroke-width="2"/>
+              <!-- Rectouterine Pouch of Douglas -->
+              <path d="M 380 155 Q 430 190 420 245 Q 395 255 375 232 Z" fill="#00FFA3" fill-opacity="0.7" stroke="#00FFA3" stroke-width="2"/>
+              <!-- Vesicouterine Pouch -->
+              <path d="M 240 195 Q 290 195 315 215 Q 285 230 245 210 Z" fill="#B366FF" fill-opacity="0.75" stroke="#B366FF" stroke-width="2"/>
+              <!-- Rectum (Posterior) -->
+              <path d="M 480 80 Q 455 210 475 300 L 505 385" fill="none" stroke="#FF7A00" stroke-width="46" stroke-linecap="round"/>
+              <!-- Perineal Body -->
+              <polygon points="375,385 415,385 395,335" fill="#B366FF" stroke="#fff" stroke-width="2"/>
+
+              ${svgLabel('s1', 330, 58, 330, 120, 'Uterus (Anteverted/Anteflexed)', '#FF2E93', 205)}
+              ${svgLabel('s2', 130, 150, 265, 208, 'Vesicouterine Pouch', '#B366FF', 165)}
+              ${svgLabel('s3', 115, 255, 160, 255, 'Urinary Bladder', '#FFE600', 140)}
+              ${svgLabel('s4', 585, 150, 412, 205, 'Pouch of Douglas (Lowest!)', '#00FFA3', 195)}
+              ${svgLabel('s5', 595, 240, 385, 240, 'Post. Fornix (Culdocentesis)', '#39FF14', 205)}
+              ${svgLabel('s6', 610, 335, 495, 335, 'Rectum & Anal Canal', '#FF7A00', 160)}
+              ${svgLabel('s7', 165, 375, 315, 345, 'Vagina (Ant 7.5 / Post 9 cm)', '#00E5FF', 195)}
+              ${svgLabel('s8', 560, 400, 405, 372, 'Perineal Body', '#B366FF', 130)}
+            </svg>`
+          }
+        ],
+        notesHtml: `
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q01</span><span class="written-meta">Appeared 3× | 5.5–7 Marks</span></div>
+            <div class="written-q">Enumerate ligaments of the uterus:</div>
+            <ul>
+              <li><strong>A. Peritoneal (False) Ligaments (4):</strong> 1) Anterior ligament (vesicouterine fold), 2) Posterior ligament (rectouterine fold), 3) Two <strong>Broad ligaments</strong> (right &amp; left).</li>
+              <li><strong>B. True (Fibromuscular / Condensed Fascia) Ligaments (5):</strong> 1) <strong>Round ligament of uterus</strong> (uterine horn → inguinal canal → labia majora; maintains anteversion), 2) <strong>Transverse cervical / Cardinal / Mackenrodt's ligament</strong> (primary support of cervix &amp; lateral vaginal fornix), 3) <strong>Uterosacral ligament</strong> (cervix → sacrum; pulls cervix backward), 4) <strong>Pubocervical ligament</strong> (pubis → cervix), 5) <strong>Ovarian ligament</strong> (uterine horn → medial pole of ovary).</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q02</span><span class="written-meta">Appeared 1× | 6 Marks (2026)</span></div>
+            <div class="written-q">Arterial &amp; Venous Supply of Ovaries:</div>
+            <ul>
+              <li><strong>Arterial:</strong> <strong>Ovarian Artery</strong> (direct branch of abdominal aorta at L2, travels inside suspensory ligament of ovary) + ovarian branch of <strong>Uterine Artery</strong>.</li>
+              <li><strong>Venous:</strong> Pampiniform plexus → <strong>Ovarian Vein</strong>: <strong>Right Ovarian Vein → IVC</strong> directly; <strong>Left Ovarian Vein → Left Renal Vein</strong>.</li>
+              <li><strong>Ovary Facts:</strong> Almond-shaped, <strong>4×2×1 cm</strong>, grayish-pink, lies in Ovarian Fossa; attached posteriorly by <strong>Mesovarium</strong> (NOT between 2 layers of broad ligament!). Lymphatics → Para-aortic nodes.</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q03</span><span class="written-meta">Standard Curriculum</span></div>
+            <div class="written-q">Parts of Fallopian (Uterine) Tube (10 cm) &amp; Arterial Supply:</div>
+            <ul>
+              <li><strong>4 Parts (Medial → Lateral):</strong> 1) <strong>Intramural (Interstitial)</strong> (1 cm, narrowest, inside uterine wall), 2) <strong>Isthmus</strong> (2–3 cm, straight narrow cord), 3) <strong>Ampulla</strong> (5 cm, widest/longest, tortuous — <strong>MOST COMMON SITE OF FERTILIZATION!</strong>), 4) <strong>Infundibulum</strong> (funnel with finger-like <strong>Fimbriae</strong> to pick up ovum; opens into peritoneal cavity).</li>
+              <li><strong>Arterial Supply:</strong> Medial 2/3 ← <strong>Uterine Artery</strong>; Lateral 1/3 ← <strong>Ovarian Artery</strong> (anastomose in mesosalpinx).</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q04 &amp; Q05</span><span class="written-meta">Standard Curriculum</span></div>
+            <div class="written-q">Position of Uterus &amp; Broad Ligament:</div>
+            <ul>
+              <li><strong>Normal Position:</strong> <strong>Anteverted</strong> (~90° forward angle between cervix &amp; vagina) &amp; <strong>Anteflexed</strong> (~120° forward bend between body &amp; cervix); rests on bladder.</li>
+              <li><strong>Broad Ligament (Double Peritoneal Fold):</strong> 3 parts — <strong>Mesometrium</strong> (uterus), <strong>Mesosalpinx</strong> (encloses uterine tube), <strong>Mesovarium</strong> (suspends ovary posteriorly).</li>
+              <li><strong>Contents between 2 layers:</strong> Uterine tube, Round &amp; Ovarian ligaments, Uterine &amp; Ovarian vessels, Ureter (at base), Epoophoron/Paroophoron, Uterovaginal plexus. <strong>(NOT the ovary!)</strong></li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>Uterus Blood/Nerve/Lymph, Vagina &amp; Vulva</h4>
+            <ul>
+              <li><strong>Uterus (30–40 g):</strong> Fundus (above tubes), Body, Isthmus (Internal Os), Cervix (2.5 cm, External Os). <strong>Uterine A.</strong> (Ant. division of Internal Iliac A.) crosses <strong>SUPERIOR to Ureter</strong> ("water under the bridge") 2 cm lateral to cervix!</li>
+              <li><strong>Supports:</strong> Most important muscular support = <strong>Levator Ani</strong>. Primary ligament = <strong>Cardinal Ligament</strong>.</li>
+              <li><strong>Vagina:</strong> Ant. wall = <strong>7.5 cm</strong>; Post. wall = <strong>9 cm</strong>; <strong>4 Fornices</strong>. Post. fornix borders <strong>Pouch of Douglas</strong> (<strong>Culdocentesis</strong>). Upper 4/5 autonomic; Lower 1/5 Pudendal N.</li>
+              <li><strong>Vulva Homologues:</strong> Clitoris = Penis | Labia Majora = Scrotum | <strong>Bartholin's Glands</strong> = Bulbourethral glands (open into <strong>Vestibule</strong>) | <strong>Bulbospongiosus</strong> surrounds vaginal orifice.</li>
+            </ul>
+          </div>
+        `,
+        highYield: [
+          { title: 'Water Under the Bridge', tag: 'EXAM TRAP', trap: true, text: 'Uterine artery crosses SUPERIOR to Ureter 2 cm lateral to cervix → ureter at risk in hysterectomy.' },
+          { title: 'Broad Ligament Contents Trap', tag: 'EXAM TRAP', trap: true, text: 'Contains: Uterine tube, Round & Ovarian ligs, Uterine/Ovarian vessels, Ureter (base). OVARY IS NOT between the 2 layers!' },
+          { title: 'Culdocentesis Route', tag: 'EXAM TRAP', trap: true, text: 'Aspirate blood from Rectouterine Pouch (of Douglas) via POSTERIOR VAGINAL FORNIX.' },
+          { title: 'Ovarian Vein Asymmetry', tag: 'MCQ', trap: false, text: 'Right Ovarian Vein → IVC | Left Ovarian Vein → Left Renal Vein.' },
+          { title: 'Bartholin’s Glands', tag: 'MCQ', trap: false, text: 'Homologous to Bulbourethral glands in males; open into the VESTIBULE.' }
+        ],
+        mcqs: [
+          { q: 'All lie between the two layers of the broad ligament EXCEPT:', options: ['Ovaries', 'Suspensory ligaments', 'Round ligaments', 'Uterine tubes'], answer: 0, explain: 'Ovary is posterior to broad ligament (attached by mesovarium).' },
+          { q: 'During hysterectomy, the uterine artery crosses SUPERIOR to:', options: ['Ovarian artery', 'Ovarian ligament', 'Uterine tube', 'Ureter'], answer: 3, explain: '"Water under the bridge" — uterine artery crosses superior to ureter.' },
+          { q: 'For culdocentesis in ruptured ectopic pregnancy, insert needle through:', options: ['Anterior fornix', 'Posterior fornix', 'Rectum', 'Bladder'], answer: 1, explain: 'Posterior vaginal fornix borders the Pouch of Douglas.' },
+          { q: 'Greater vestibular (Bartholin’s) glands are homologous to:', options: ['Bulbourethral glands', 'Prostate', 'Seminal vesicles', 'Testis'], answer: 0, explain: 'Bartholin’s glands = Bulbourethral (Cowper’s) glands.' }
+        ]
+      },
+
+      pelvis: {
+        title: 'Lesson 2: Pelvis, Perineum, Arteries & Nerves',
+        model3d: {
+          label: '🧊 3D Pelvis + Vessels/Nerves',
+          urls: [
+            'https://cdn.humanatlas.io/digital-objects/ref-organ/pelvis-female/latest/assets/3d-vh-f-pelvis.glb',
+            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Pelvis.glb'
+          ],
+          overlay: 'pelvis'
+        },
+        cuts2d: [
+          {
+            title: '2D Transverse Cut — Perineal Triangles & Deep/Superficial Pouches',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <!-- Diamond Perineum Outline -->
+              <polygon points="370,45 585,215 370,385 155,215" fill="#182133" stroke="#00E5FF" stroke-width="3"/>
+              <!-- Dividing Transverse Line between Ischial Tuberosities -->
+              <line x1="155" y1="215" x2="585" y2="215" stroke="#FFE600" stroke-width="3" stroke-dasharray="8,5"/>
+              <!-- Anterior Urogenital Triangle fill -->
+              <polygon points="370,50 578,213 162,213" fill="#FF2E93" fill-opacity="0.22"/>
+              <!-- Posterior Anal Triangle fill -->
+              <polygon points="162,217 578,217 370,380" fill="#39FF14" fill-opacity="0.18"/>
+              <!-- Urethra & Vagina -->
+              <circle cx="370" cy="128" r="10" fill="#FFE600" stroke="#fff" stroke-width="2"/>
+              <ellipse cx="370" cy="175" rx="18" ry="24" fill="#FF2E93" stroke="#fff" stroke-width="2"/>
+              <!-- Perineal Body -->
+              <circle cx="370" cy="215" r="14" fill="#B366FF" stroke="#fff" stroke-width="2"/>
+              <!-- Anal Canal -->
+              <circle cx="370" cy="295" r="22" fill="#FF7A00" stroke="#fff" stroke-width="2"/>
+              <!-- Pudendal Nerves & Vessels laterally -->
+              <path d="M 555 235 L 435 195" fill="none" stroke="#FF2A2A" stroke-width="5"/>
+              <path d="M 555 250 L 435 215" fill="none" stroke="#FFE600" stroke-width="4"/>
+
+              ${svgLabel('p1', 370, 24, 370, 48, 'Symphysis Pubis (Anterior)', '#00E5FF', 180)}
+              ${svgLabel('p2', 115, 115, 295, 140, 'Urogenital Triangle (Ant.)', '#FF2E93', 180)}
+              ${svgLabel('p3', 620, 115, 382, 175, 'Vaginal Orifice & Bulbospongiosus', '#FF2E93', 210)}
+              ${svgLabel('p4', 110, 215, 155, 215, 'Ischial Tuberosity', '#FFE600', 145)}
+              ${svgLabel('p5', 625, 235, 530, 242, 'Pudendal N. & Int. Pudendal A.', '#FF2A2A', 200)}
+              ${svgLabel('p6', 115, 310, 275, 295, 'Anal Triangle (Ischioanal Fossa)', '#39FF14', 205)}
+              ${svgLabel('p7', 610, 325, 392, 295, 'Anal Canal & Ext. Sphincter', '#FF7A00', 185)}
+              ${svgLabel('p8', 370, 408, 370, 385, 'Tip of Coccyx (Posterior)', '#00E5FF', 175)}
+            </svg>`
+          }
+        ],
+        notesHtml: `
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q06</span><span class="written-meta">Appeared 2× | 6–8 Marks (2026)</span></div>
+            <div class="written-q">Contents of Deep Perineal Pouch (Male &amp; Female):</div>
+            <ul>
+              <li><strong>Boundaries:</strong> Floor = Perineal membrane; Roof = Superior fascia of UG diaphragm.</li>
+              <li><strong>Muscles (Both):</strong> 1) <strong>External urethral sphincter (Sphincter urethrae)</strong>, 2) <strong>Deep transverse perineal muscles</strong> (+ compressor urethrae &amp; sphincter urethrovaginalis in females).</li>
+              <li><strong>Structures — Male:</strong> <strong>Membranous urethra</strong> + <strong>Bulbourethral (Cowper's) glands</strong>.</li>
+              <li><strong>Structures — Female:</strong> <strong>Part of urethra</strong> + <strong>Lower part of vagina</strong> (NO Bartholin's glands — those are in Superficial Pouch!).</li>
+              <li><strong>Vessels &amp; Nerves (Both):</strong> Internal pudendal vessels, Dorsal nerve of penis/clitoris, Perineal branches.</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q07</span><span class="written-meta">Appeared 2× | 5.5 Marks (2025)</span></div>
+            <div class="written-q">Branches of Anterior &amp; Posterior Divisions of Internal Iliac Artery:</div>
+            <ul>
+              <li><strong>Posterior Division (3 — "ILS"):</strong> 1) <strong>I</strong>liolumbar A., 2) <strong>L</strong>ateral sacral A., 3) <strong>S</strong>uperior gluteal A. (largest branch!).</li>
+              <li><strong>Anterior Division (Visceral + Parietal):</strong>
+                <br>• <strong>Both Sexes (5):</strong> 1) Umbilical A. (gives <strong>Superior Vesical A.</strong>), 2) <strong>Obturator A.</strong>, 3) <strong>Middle Rectal A.</strong>, 4) <strong>Internal Pudendal A.</strong>, 5) <strong>Inferior Gluteal A.</strong>
+                <br>• <strong>Male-specific:</strong> <strong>Inferior Vesical A.</strong> (prostate &amp; seminal vesicles).
+                <br>• <strong>Female-specific:</strong> <strong>Uterine A.</strong> &amp; <strong>Vaginal A.</strong>
+              </li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>Bony Pelvis, Pelvic Floor, Superficial Pouch &amp; Nerves</h4>
+            <table class="note-table">
+              <tr><th>Feature</th><th>Female Pelvis</th><th>Male Pelvis</th></tr>
+              <tr><td>Subpubic Angle</td><td><strong>Wide (&gt;80–90°)</strong></td><td>Narrow (&lt;60°)</td></tr>
+              <tr><td>Pelvic Inlet</td><td><strong>Wide Oval / Transverse</strong></td><td>Heart-shaped</td></tr>
+              <tr><td>Ischial Tuberosity</td><td><strong>Everted</strong></td><td>Inverted</td></tr>
+            </table>
+            <ul style="margin-top:7px;">
+              <li><strong>Pelvic Diaphragm:</strong> <strong>Levator Ani</strong> (Puborectalis, Pubococcygeus, Iliococcygeus) + <strong>Coccygeus</strong>. Avoid incising Levator Ani in episiotomy!</li>
+              <li><strong>Superficial Perineal Pouch:</strong> Crura of clitoris/penis, Bulbs of vestibule/penis, Bulbospongiosus, Ischiocavernosus, Superficial transverse perineal, <strong>Bartholin's glands</strong> (female).</li>
+              <li><strong>Pudendal Nerve (S2–S4):</strong> Hooks <strong>Ischial Spine</strong> → Alcock's canal → Inferior rectal, Perineal, Dorsal N. of penis/clitoris. <strong>Pudendal Block</strong> at <strong>Ischial Spine</strong>!</li>
+              <li><strong>Obturator Nerve (L2–L4):</strong> Floor of ovarian fossa → referred pain to <strong>medial thigh</strong>.</li>
+            </ul>
+          </div>
+        `,
+        highYield: [
+          { title: 'Internal Iliac Posterior Division (ILS)', tag: 'EXAM TRAP', trap: true, text: 'ONLY 3 branches: Iliolumbar, Lateral Sacral, Superior Gluteal. All pelvic visceral arteries come from ANTERIOR division!' },
+          { title: 'Pudendal Nerve Block Landmark', tag: 'EXAM TRAP', trap: true, text: 'Pudendal nerve (S2–S4) hooks around the ISCHIAL SPINE / sacrospinous ligament → enters Alcock’s canal.' },
+          { title: 'Deep vs Superficial Perineal Pouch', tag: 'MCQ', trap: false, text: 'Separated by Perineal Membrane. Bartholin’s glands = Superficial pouch; Cowper’s (bulbourethral) = Deep pouch!' },
+          { title: 'Episiotomy Trap', tag: 'EXAM TRAP', trap: true, text: 'AVOID incising Levator Ani during mediolateral episiotomy.' }
+        ],
+        mcqs: [
+          { q: 'Which landmark is palpated transvaginally for a Pudendal Nerve Block?', options: ['Sacral promontory', 'Ischial spine', 'Pubic tubercle', 'Iliac crest'], answer: 1, explain: 'Pudendal nerve hooks behind the ischial spine.' },
+          { q: 'Which artery arises from the POSTERIOR division of the Internal Iliac Artery?', options: ['Uterine A.', 'Internal pudendal A.', 'Superior gluteal A.', 'Obturator A.'], answer: 2, explain: 'Posterior division = Iliolumbar, Lateral sacral, Superior gluteal (ILS).' },
+          { q: 'Irritation of which nerve in the ovarian fossa causes referred pain to the medial thigh?', options: ['Pudendal N.', 'Obturator N.', 'Sciatic N.', 'Femoral N.'], answer: 1, explain: 'Obturator nerve runs across the floor of the ovarian fossa.' }
+        ]
+      },
+
+      week3: {
+        title: 'Lesson 3: Embryology — 3rd Week & Folding',
+        model3d: null, // Pure 2D Transverse Cut-Section Embryology Lesson!
+        cuts2d: [
+          {
+            title: '2D Transverse Cut #1 — Day 17: 3 Germ Layers & Subdivisions of Mesoderm',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <!-- Amniotic Cavity above -->
+              <path d="M 110 175 Q 370 40 630 175" fill="#00E5FF" fill-opacity="0.16" stroke="#00E5FF" stroke-width="2.5" stroke-dasharray="6,4"/>
+              <!-- Surface Ectoderm (Electric Cyan) -->
+              <path d="M 110 175 L 305 175 Q 370 215 435 175 L 630 175" fill="none" stroke="#00E5FF" stroke-width="18" stroke-linecap="round"/>
+              <!-- Neural Plate / Groove (Bright Purple) -->
+              <path d="M 308 176 Q 370 222 432 176" fill="none" stroke="#B366FF" stroke-width="20"/>
+              <!-- Notochord (Hot Magenta circle) -->
+              <circle cx="370" cy="242" r="22" fill="#FF2E93" stroke="#ffffff" stroke-width="2.5"/>
+              <!-- Paraxial Mesoderm / Somites (Bright Orange) -->
+              <ellipse cx="285" cy="240" rx="44" ry="26" fill="#FF7A00" stroke="#ffffff" stroke-width="2"/>
+              <ellipse cx="455" cy="240" rx="44" ry="26" fill="#FF7A00" stroke="#ffffff" stroke-width="2"/>
+              <!-- Intermediate Mesoderm (Vivid Lime) -->
+              <circle cx="215" cy="242" r="20" fill="#39FF14" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="525" cy="242" r="20" fill="#39FF14" stroke="#ffffff" stroke-width="2"/>
+              <!-- Lateral Plate Mesoderm splitting around Intraembryonic Coelom (Bright Red) -->
+              <path d="M 120 220 L 188 225 M 120 262 L 188 258" stroke="#FF2A2A" stroke-width="14" stroke-linecap="round"/>
+              <path d="M 552 225 L 620 220 M 552 258 L 620 262" stroke="#FF2A2A" stroke-width="14" stroke-linecap="round"/>
+              <!-- Embryonic Endoderm (Canary Yellow) -->
+              <path d="M 110 295 L 630 295" fill="none" stroke="#FFE600" stroke-width="16" stroke-linecap="round"/>
+              <!-- Yolk Sac below -->
+              <path d="M 110 302 Q 370 400 630 302" fill="#FFE600" fill-opacity="0.14" stroke="#FFE600" stroke-width="2.5" stroke-dasharray="6,4"/>
+
+              ${svgLabel('w1', 370, 52, 370, 115, 'Amniotic Cavity', '#00E5FF', 140)}
+              ${svgLabel('w2', 565, 85, 395, 185, 'Neural Groove (Neuroectoderm)', '#B366FF', 200)}
+              ${svgLabel('w3', 165, 85, 225, 168, 'Embryonic Ectoderm', '#00E5FF', 160)}
+              ${svgLabel('w4', 110, 165, 212, 232, 'Intermediate Mesoderm (Urogenital)', '#39FF14', 215)}
+              ${svgLabel('w5', 630, 165, 485, 232, 'Paraxial Mesoderm (Somites)', '#FF7A00', 195)}
+              ${svgLabel('w6', 110, 345, 155, 244, 'Lateral Plate (Coelom)', '#FF2A2A', 165)}
+              ${svgLabel('w7', 370, 365, 370, 264, 'Notochord (Nucleus Pulposus)', '#FF2E93', 200)}
+              ${svgLabel('w8', 610, 355, 525, 298, 'Embryonic Endoderm (Yolk Sac)', '#FFE600', 205)}
+            </svg>`
+          },
+          {
+            title: '2D Transverse Cut #2 — Neurulation & Neural Crest Migration',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <!-- Surface Ectoderm closed over top -->
+              <path d="M 90 140 L 650 140" fill="none" stroke="#00E5FF" stroke-width="18" stroke-linecap="round"/>
+              <!-- Neural Tube (Hollow ring) -->
+              <circle cx="370" cy="215" r="44" fill="#0f172a" stroke="#B366FF" stroke-width="18"/>
+              <!-- Neural Crest Cells (Dorsolateral bright lime clusters!) -->
+              <circle cx="305" cy="175" r="14" fill="#39FF14" stroke="#fff" stroke-width="2"/>
+              <circle cx="435" cy="175" r="14" fill="#39FF14" stroke="#fff" stroke-width="2"/>
+              <!-- Somites (Sclerotome / Myotome / Dermatome) -->
+              <polygon points="210,200 295,200 275,285 190,265" fill="#FF7A00" stroke="#fff" stroke-width="2"/>
+              <polygon points="530,200 445,200 465,285 550,265" fill="#FF7A00" stroke="#fff" stroke-width="2"/>
+              <!-- Notochord below neural tube -->
+              <circle cx="370" cy="295" r="20" fill="#FF2E93" stroke="#fff" stroke-width="2"/>
+              <!-- Endoderm -->
+              <path d="M 90 345 L 650 345" fill="none" stroke="#FFE600" stroke-width="16" stroke-linecap="round"/>
+
+              ${svgLabel('n1', 150, 75, 220, 134, 'Surface Ectoderm (Epidermis)', '#00E5FF', 195)}
+              ${svgLabel('n2', 575, 80, 442, 168, 'Neural Crest (DRG / Adrenal Medulla)', '#39FF14', 230)}
+              ${svgLabel('n3', 370, 75, 370, 175, 'Neural Tube (CNS: Brain & Cord)', '#B366FF', 210)}
+              ${svgLabel('n4', 120, 245, 225, 242, 'Somite: Sclero / Myo / Dermatome', '#FF7A00', 215)}
+              ${svgLabel('n5', 610, 295, 392, 295, 'Notochord (Induces Neural Tube)', '#FF2E93', 210)}
+              ${svgLabel('n6', 370, 395, 370, 350, 'Embryonic Endoderm (Gut Tube)', '#FFE600', 210)}
+            </svg>`
+          }
+        ],
+        notesHtml: `
+          <div class="note-section">
+            <h4>1. Gastrulation (Day 15 — Most Characteristic Event of 3rd Week!)</h4>
+            <ul>
+              <li><strong>Primitive Streak:</strong> Midline longitudinal ridge at caudal dorsal epiblast. Cranial end = <strong>Primitive Node (Hensen's Node)</strong> + <strong>Primitive Pit</strong>.</li>
+              <li><strong>Fate of Primitive Streak:</strong> Disappears by end of <strong>4th week</strong> (remnant → Sacrococcygeal teratoma).</li>
+              <li><strong>ALL 3 Germ Layers arise from EPIBLAST:</strong>
+                <br>• <strong>Day 15:</strong> Epiblast displaces hypoblast → <strong>Embryonic Endoderm</strong>.
+                <br>• <strong>Day 16:</strong> Epiblast migrates between ectoderm &amp; endoderm → <strong>Intraembryonic Mesoderm</strong> (absent at 3 sites: <strong>Prochordal plate</strong>, <strong>Notochord</strong>, <strong>Cloacal membrane</strong>!).
+                <br>• Remaining epiblast → <strong>Embryonic Ectoderm</strong>.
+              </li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>2. Notochord &amp; Neurulation</h4>
+            <ul>
+              <li><strong>Notochord:</strong> From epiblast of primitive node → notochordal canal (<strong>neuro-enteric canal</strong>) → solid definitive notochord. Induces <strong>Neural Tube</strong>!</li>
+              <li><strong>Fate of Notochord:</strong> <strong>Nucleus Pulposus</strong> of intervertebral discs + <strong>Apical Ligament of Dens (C2)</strong>.</li>
+              <li><strong>Neurulation:</strong> Overlying ectoderm → Neural plate → Neural folds + Neural groove → fuses into <strong>Neural Tube (CNS)</strong>. Tips separate as <strong>Neural Crest</strong> (PNS ganglia, adrenal medulla, melanocytes, AP septum).</li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>3. Subdivisions of Mesoderm (Day 17) &amp; Somites (Day 20)</h4>
+            <table class="note-table">
+              <tr><th>Mesoderm Part</th><th>Derivatives</th></tr>
+              <tr><td><strong>Paraxial</strong> (Somites: day 20, 3/day → 42–44 pairs)</td><td><strong>Sclerotome</strong> (medial) → Vertebrae &amp; ribs<br><strong>Myotome</strong> (middle) → Skeletal muscles<br><strong>Dermatome</strong> (lateral) → Dermis of skin</td></tr>
+              <tr><td><strong>Intermediate</strong></td><td><strong>Urogenital System</strong> (Kidneys &amp; gonads)</td></tr>
+              <tr><td><strong>Lateral Plate</strong></td><td><strong>Intraembryonic Coelom</strong> → Pericardium, Pleura, Peritoneum + Body wall</td></tr>
+            </table>
+          </div>
+          <div class="note-section">
+            <h4>4. Folding of Embryo (Starts 3rd Week → Completes 4th Week)</h4>
+            <ul>
+              <li>Converts flat disc → cylindrical embryo via <strong>Craniocaudal</strong> (Head &amp; Tail folds) + <strong>Lateral (Transverse) folding</strong>.</li>
+              <li>Incorporates dorsal yolk sac into embryo to form <strong>Foregut, Midgut, Hindgut</strong>; amnion surrounds entire embryo.</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q23</span><span class="written-meta">Standard Curriculum</span></div>
+            <div class="written-q">Congenital Anomalies of CNS (Neural Tube Defects):</div>
+            <ul>
+              <li><strong>Anencephaly:</strong> Failure of <strong>anterior (cranial) neuropore</strong> to close (day 25) → absent vault of skull &amp; cerebral hemispheres; causes <strong>Polyhydramnios</strong>!</li>
+              <li><strong>Spina Bifida (Posterior neuropore failure, day 27):</strong>
+                <br>• <strong>Spina Bifida Occulta:</strong> Defective vertebral arch only; tuft of hair over lumbosacral skin; NO herniation.
+                <br>• <strong>Meningocele:</strong> Herniation of meninges + CSF only.
+                <br>• <strong>Meningomyelocele:</strong> Herniation of meninges + CSF + <strong>spinal cord/nerve roots</strong> (neurological deficit!).
+                <br>• <strong>Rachischisis (Myeloschisis):</strong> Open neural plate exposed on back (most severe).
+              </li>
+              <li><strong>Hydrocephalus:</strong> Excess CSF dilatation of ventricles (most commonly aqueductal stenosis).</li>
+            </ul>
+          </div>
+        `,
+        highYield: [
+          { title: 'Origin of All 3 Germ Layers', tag: 'EXAM TRAP', trap: true, text: 'Ectoderm, Mesoderm, AND Endoderm ALL arise from the EPIBLAST (via Primitive Streak)!' },
+          { title: '3 Mesoderm-Free Zones', tag: 'EXAM TRAP', trap: true, text: 'Intraembryonic mesoderm separates ectoderm & endoderm EXCEPT at: 1) Prochordal (oral) membrane, 2) Notochord, 3) Cloacal membrane.' },
+          { title: 'Fate of Notochord', tag: 'MCQ', trap: false, text: '1) Nucleus pulposus of IV discs. 2) Apical ligament of dens (C2).' },
+          { title: 'Somite Timeline & Parts', tag: 'MCQ', trap: false, text: '1st pair at DAY 20 (3 pairs/day → 42–44 pairs by end of 5th wk). Sclerotome (vertebrae/ribs), Myotome (skeletal muscle), Dermatome (dermis).' },
+          { title: 'Intermediate vs Lateral Mesoderm', tag: 'MCQ', trap: false, text: 'Intermediate = Urogenital system. Lateral = Intraembryonic coelom (Pericardium, Pleura, Peritoneum).' }
+        ],
+        mcqs: [
+          { q: 'All three embryonic germ layers (ectoderm, mesoderm, endoderm) arise from:', options: ['Hypoblast', 'Epiblast', 'Trophoblast', 'Extraembryonic mesoderm'], answer: 1, explain: 'Gastrulation starts in the epiblast; all 3 germ layers derive from epiblast.' },
+          { q: 'In adult life, remnants of the notochord persist as:', options: ['Annulus fibrosus', 'Nucleus pulposus & apical ligament of dens', 'Median umbilical ligament', 'Ligamentum teres'], answer: 1, explain: 'Notochord persists as nucleus pulposus of IV discs and apical ligament of dens.' },
+          { q: 'Which subdivision of intraembryonic mesoderm gives rise to the urogenital system?', options: ['Paraxial mesoderm', 'Intermediate mesoderm', 'Lateral plate mesoderm', 'Prechordal mesoderm'], answer: 1, explain: 'Intermediate mesoderm forms the urogenital system.' },
+          { q: 'The medial part of each somite (sclerotome) forms:', options: ['Dermis of skin', 'Skeletal muscles', 'Vertebrae and ribs', 'Kidneys'], answer: 2, explain: 'Sclerotome = vertebrae & ribs; Myotome = skeletal muscle; Dermatome = dermis.' }
+        ]
+      },
+
+      placenta: {
+        title: 'Lesson 4: Fetal Membranes, Placenta & Cord',
+        model3d: {
+          label: '🧊 3D Placenta',
+          urls: [
+            'https://cdn.humanatlas.io/digital-objects/ref-organ/placenta-female/latest/assets/3d-vh-f-placenta.glb',
+            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Placenta.glb'
+          ]
+        },
+        cuts2d: [
+          {
+            title: '2D Transverse Cut — Umbilical Cord & Tertiary Chorionic Villus',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <!-- LEFT: Transverse Cut of Umbilical Cord -->
+              <text x="195" y="42" text-anchor="middle" fill="#00E5FF" font-size="14" font-weight="800">Umbilical Cord (Transverse Cut)</text>
+              <circle cx="195" cy="210" r="115" fill="#00FFA3" fill-opacity="0.25" stroke="#00E5FF" stroke-width="6"/>
+              <!-- 2 Umbilical Arteries (thick muscular, deoxygenated!) -->
+              <circle cx="145" cy="175" r="26" fill="#090d14" stroke="#FF2A2A" stroke-width="9"/>
+              <circle cx="245" cy="175" r="26" fill="#090d14" stroke="#FF2A2A" stroke-width="9"/>
+              <!-- 1 Left Umbilical Vein (larger, oxygenated!) -->
+              <ellipse cx="195" cy="255" rx="34" ry="26" fill="#090d14" stroke="#2979FF" stroke-width="8"/>
+
+              <!-- RIGHT: Transverse Cut of Tertiary Chorionic Villus (Day 21) -->
+              <text x="545" y="42" text-anchor="middle" fill="#FFE600" font-size="14" font-weight="800">Tertiary Villus (Day 21 Cut)</text>
+              <circle cx="545" cy="210" r="115" fill="#FF2E93" fill-opacity="0.3" stroke="#FF2E93" stroke-width="10"/>
+              <circle cx="545" cy="210" r="95" fill="#B366FF" fill-opacity="0.3" stroke="#B366FF" stroke-width="7" stroke-dasharray="10,4"/>
+              <circle cx="545" cy="210" r="76" fill="#FFE600" fill-opacity="0.2"/>
+              <circle cx="520" cy="195" r="22" fill="#FF2A2A" stroke="#fff" stroke-width="2"/>
+              <circle cx="575" cy="225" r="22" fill="#2979FF" stroke="#fff" stroke-width="2"/>
+
+              ${svgLabel('pl1', 120, 82, 145, 148, '2 Umbilical A. (Deoxy)', '#FF2A2A', 160)}
+              ${svgLabel('pl2', 195, 365, 195, 282, '1 Left Umbilical V. (Oxy)', '#2979FF', 175)}
+              ${svgLabel('pl3', 310, 315, 278, 255, 'Wharton’s Jelly', '#00FFA3', 130)}
+              ${svgLabel('pl4', 545, 82, 545, 98, 'Syncytiotrophoblast', '#FF2E93', 155)}
+              ${svgLabel('pl5', 630, 325, 610, 275, 'Cytotrophoblast (thins late)', '#B366FF', 180)}
+              ${svgLabel('pl6', 455, 370, 520, 215, 'Fetal Capillaries (Day 21)', '#FFE600', 175)}
+            </svg>`
+          }
+        ],
+        notesHtml: `
+          <div class="note-section">
+            <h4>1. Amnion &amp; Amniotic Fluid</h4>
+            <ul>
+              <li><strong>Volume:</strong> <strong>30 ml (10 wks)</strong> → <strong>350 ml (20 wks)</strong> → <strong>700–1000 ml (37 wks)</strong>; 98% water.</li>
+              <li><strong>Oligohydramnios (&lt;400 ml):</strong> Causes = <strong>Renal agenesis</strong>, urinary tract obstruction.</li>
+              <li><strong>Polyhydramnios (&gt;2000 ml):</strong> Causes = <strong>Esophageal atresia</strong>, <strong>Anencephaly</strong>.</li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>2. Allantois (Day 16) &amp; Urachal Anomalies</h4>
+            <ul>
+              <li>Dorso-caudal endodermal diverticulum of 2ry yolk stalk: Proximal → apex of bladder; Distal (<strong>Urachus</strong>) → <strong>Median umbilical ligament</strong>.</li>
+              <li><strong>Urachal Fistula:</strong> Entire urachus open → urine leaks from umbilicus. <strong>Urachal Cyst:</strong> Middle open. <strong>Urachal Sinus:</strong> One end open.</li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>3. Placenta (Discoid, 500 g, 15–25 cm, 3 cm thick)</h4>
+            <ul>
+              <li><strong>Origin:</strong> <strong>Decidua Basalis</strong> (Maternal, 15–20 cotyledons) + <strong>Chorion Frondosum</strong> (Fetal).</li>
+              <li><strong>Chorionic Villi:</strong> Primary (day 11–13: syncytio + cyto) → Secondary (day 16: + mesoderm) → Tertiary (day 21: + fetal blood vessels!).</li>
+              <li><strong>Umbilical Cord:</strong> <strong>2 Umbilical Arteries</strong> (deoxygenated) + <strong>1 Left Umbilical Vein</strong> (oxygenated) in Wharton's jelly.</li>
+            </ul>
+          </div>
+        `,
+        highYield: [
+          { title: 'Oligohydramnios vs Polyhydramnios', tag: 'EXAM TRAP', trap: true, text: 'Oligo (<400 ml) = Renal agenesis / urinary obstruction. Poly (>2000 ml) = Esophageal atresia / Anencephaly.' },
+          { title: 'Villi Timeline (11-16-21)', tag: 'MCQ', trap: false, text: 'Primary = Day 11–13 | Secondary = Day 16 (mesoderm) | Tertiary = Day 21 (blood vessels).' },
+          { title: 'Umbilical Vessels Trap', tag: 'EXAM TRAP', trap: true, text: '2 Umbilical Arteries carry DEOXYGENATED blood; 1 Left Umbilical Vein carries OXYGENATED blood!' }
+        ],
+        mcqs: [
+          { q: 'Which condition is a classic cause of POLYHYDRAMNIOS (>2000 ml)?', options: ['Renal agenesis', 'Esophageal atresia / Anencephaly', 'Urethral obstruction', 'Placental insufficiency'], answer: 1, explain: 'Fetus cannot swallow amniotic fluid in esophageal atresia or anencephaly.' },
+          { q: 'Tertiary chorionic villi (containing fetal blood vessels) appear on:', options: ['Day 11', 'Day 16', 'Day 21', 'Day 28'], answer: 2, explain: 'Primary = day 11–13; Secondary = day 16; Tertiary = day 21.' },
+          { q: 'The maternal component of the placenta is the:', options: ['Chorion frondosum', 'Decidua basalis', 'Decidua capsularis', 'Chorion laeve'], answer: 1, explain: 'Maternal = Decidua basalis; Fetal = Chorion frondosum.' }
+        ]
+      },
+
+      urogenital: {
+        title: 'Lesson 5: Embryo — Urinary & Genital Systems',
+        model3d: {
+          label: '🧊 3D Kidney (NIH)',
+          urls: [
+            'https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-female-left/latest/assets/3d-vh-f-kidney-l.glb',
+            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Kidney_L.glb'
+          ]
+        },
+        model3dAlt: {
+          label: '🧊 3D Bladder (NIH)',
+          urls: [
+            'https://cdn.humanatlas.io/digital-objects/ref-organ/urinary-bladder-female/latest/assets/3d-vh-f-urinary-bladder.glb',
+            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Urinary_Bladder.glb'
+          ]
+        },
+        cuts2d: [
+          {
+            title: '2D Coronal Cut — Metanephros (Ureteric Bud vs Blastema) & Bladder Trigone',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <!-- LEFT: Kidney Coronal Cut -->
+              <text x="195" y="40" text-anchor="middle" fill="#00E5FF" font-size="14" font-weight="800">Kidney (Metanephros Cut)</text>
+              <path d="M 185 85 C 90 85 85 315 185 315 C 245 315 265 255 245 200 C 265 145 245 85 185 85 Z" fill="#FF7A00" fill-opacity="0.3" stroke="#FF7A00" stroke-width="5"/>
+              <!-- Medullary Pyramids -->
+              <polygon points="150,145 190,175 165,195" fill="#FF2E93"/>
+              <polygon points="135,200 185,205 155,230" fill="#FF2E93"/>
+              <polygon points="155,260 190,235 170,275" fill="#FF2E93"/>
+              <!-- Renal Pelvis & Ureter (Ureteric Bud) -->
+              <path d="M 190 195 Q 235 205 248 250 L 248 370" fill="none" stroke="#FFE600" stroke-width="14" stroke-linecap="round"/>
+
+              <!-- RIGHT: Bladder Coronal Cut -->
+              <text x="545" y="40" text-anchor="middle" fill="#39FF14" font-size="14" font-weight="800">Urinary Bladder (Coronal Cut)</text>
+              <path d="M 455 120 Q 545 75 635 120 L 605 300 L 545 340 L 485 300 Z" fill="#00E5FF" fill-opacity="0.22" stroke="#00E5FF" stroke-width="5"/>
+              <!-- Urachus at apex -->
+              <line x1="545" y1="95" x2="545" y2="55" stroke="#B366FF" stroke-width="8"/>
+              <!-- Smooth Trigone (Mesonephric ducts!) -->
+              <polygon points="498,225 592,225 545,322" fill="#39FF14" fill-opacity="0.75" stroke="#fff" stroke-width="2.5"/>
+
+              ${svgLabel('u1', 120, 80, 145, 130, 'Cortex (Metanephric Blastema)', '#FF7A00', 195)}
+              ${svgLabel('u2', 310, 130, 185, 185, 'Ureteric Bud → Calyces/Pelvis', '#FFE600', 195)}
+              ${svgLabel('u3', 130, 365, 240, 345, 'Ureter (from Ureteric Bud)', '#FFE600', 180)}
+              ${svgLabel('u4', 635, 82, 550, 72, 'Urachus → Med. Umb. Lig.', '#B366FF', 180)}
+              ${svgLabel('u5', 435, 180, 480, 175, 'Bladder Wall (Urogenital Sinus)', '#00E5FF', 195)}
+              ${svgLabel('u6', 610, 375, 555, 285, 'Trigone (Mesonephric Ducts)', '#39FF14', 195)}
+            </svg>`
+          }
+        ],
+        notesHtml: `
+          <div class="note-section">
+            <h4>1. Kidney Development (Intermediate Mesoderm)</h4>
+            <ul>
+              <li><strong>3 Kidneys:</strong> Pronephros (wk 4, regresses) → Mesonephros (interim) → <strong>Metanephros (wk 5, permanent)</strong>.</li>
+              <li><strong>Ureteric Bud (outgrowth of mesonephric duct):</strong> Forms <strong>Ureter, Renal Pelvis, Major/Minor Calyces, Collecting Tubules</strong>.</li>
+              <li><strong>Metanephric Blastema:</strong> Forms <strong>Nephrons</strong> (Glomerulus, PCT, Loop of Henle, DCT).</li>
+              <li><strong>Anomalies:</strong> <strong>Horseshoe Kidney</strong> (trapped under <strong>Inferior Mesenteric Artery!</strong>), Pelvic kidney (failed ascent), Polycystic kidney.</li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>2. Bladder &amp; Genital Ducts (Wolffian vs Müllerian)</h4>
+            <ul>
+              <li><strong>Bladder:</strong> Epithelium = <strong>Urogenital sinus (Endoderm)</strong>; Smooth <strong>Trigone</strong> = absorbed <strong>Mesonephric ducts (Mesoderm)</strong>.</li>
+              <li><strong>Male (XY — SRY + Testosterone + AMH):</strong> <strong>Mesonephric (Wolffian) duct</strong> → Epididymis, Vas deferens, Seminal vesicle, Ejaculatory duct. AMH regresses Müllerian duct.</li>
+              <li><strong>Female (XX — no AMH/Testosterone):</strong> <strong>Paramesonephric (Müllerian) duct</strong> → Uterine tubes, Uterus, Upper vagina! Wolffian duct regresses.</li>
+              <li><strong>Gubernaculum:</strong> Male → Scrotal ligament (testis descent). Female → <strong>Ovarian ligament + Round ligament of uterus</strong>!</li>
+            </ul>
+          </div>
+        `,
+        highYield: [
+          { title: 'Horseshoe Kidney Trap', tag: 'EXAM TRAP', trap: true, text: 'Fused lower poles get trapped during ascent underneath the INFERIOR MESENTERIC ARTERY (IMA)!' },
+          { title: 'Wolffian vs Müllerian Ducts', tag: 'EXAM TRAP', trap: true, text: 'Male = Mesonephric (Wolffian) duct (needs Testosterone). Female = Paramesonephric (Müllerian) duct (forms tubes, uterus, upper vagina).' },
+          { title: 'Bladder Trigone Origin', tag: 'MCQ', trap: false, text: 'Trigone = Mesonephric ducts (Mesoderm). Rest of bladder = Urogenital sinus (Endoderm).' }
+        ],
+        mcqs: [
+          { q: 'Ascent of a horseshoe kidney is blocked by which artery?', options: ['Celiac trunk', 'SMA', 'Inferior mesenteric artery (IMA)', 'Renal artery'], answer: 2, explain: 'Fused lower poles catch under the IMA.' },
+          { q: 'The uterus and uterine tubes develop from:', options: ['Mesonephric (Wolffian) ducts', 'Paramesonephric (Müllerian) ducts', 'Urogenital sinus', 'Allantois'], answer: 1, explain: 'Paramesonephric (Müllerian) ducts form tubes, uterus, and upper vagina.' },
+          { q: 'Collecting tubules, calyces, renal pelvis, and ureter develop from:', options: ['Metanephric blastema', 'Ureteric bud', 'Pronephros', 'Cloaca'], answer: 1, explain: 'Ureteric bud forms the entire collecting system.' }
+        ]
+      },
+
+      gut_pharynx: {
+        title: 'Lesson 6: Embryo — Gut, Respiratory & Pharyngeal',
+        model3d: null,
+        cuts2d: [
+          {
+            title: '2D Transverse / Coronal Cut — Pharyngeal Arches, Pouches & Clefts',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <text x="370" y="38" text-anchor="middle" fill="#00E5FF" font-size="14" font-weight="800">Pharyngeal Apparatus (Coronal Section)</text>
+              <!-- Outer Ectoderm Clefts (Left & Right) -->
+              <path d="M 180 75 Q 245 105 190 140 Q 250 175 190 215 Q 250 255 195 295 L 195 360" fill="none" stroke="#00E5FF" stroke-width="10"/>
+              <path d="M 560 75 Q 495 105 550 140 Q 490 175 550 215 Q 490 255 545 295 L 545 360" fill="none" stroke="#00E5FF" stroke-width="10"/>
+              <!-- Inner Endoderm Pouches -->
+              <path d="M 310 75 Q 255 105 305 140 Q 255 175 305 215 Q 255 255 305 295 L 305 360" fill="none" stroke="#FFE600" stroke-width="10"/>
+              <path d="M 430 75 Q 485 105 435 140 Q 485 175 435 215 Q 485 255 435 295 L 435 360" fill="none" stroke="#FFE600" stroke-width="10"/>
+              <!-- 4 Pharyngeal Arches (Mesoderm + Neural Crest) -->
+              <ellipse cx="248" cy="105" rx="34" ry="20" fill="#FF2E93"/>
+              <ellipse cx="492" cy="105" rx="34" ry="20" fill="#FF2E93"/>
+              <ellipse cx="248" cy="175" rx="32" ry="18" fill="#FF7A00"/>
+              <ellipse cx="492" cy="175" rx="32" ry="18" fill="#FF7A00"/>
+              <ellipse cx="248" cy="248" rx="30" ry="17" fill="#39FF14"/>
+              <ellipse cx="492" cy="248" rx="30" ry="17" fill="#39FF14"/>
+              <ellipse cx="248" cy="318" rx="28" ry="16" fill="#B366FF"/>
+              <ellipse cx="492" cy="318" rx="28" ry="16" fill="#B366FF"/>
+
+              ${svgLabel('gp1', 110, 95, 215, 105, '1st Arch (CN V3: Mastication)', '#FF2E93', 200)}
+              ${svgLabel('gp2', 110, 175, 216, 175, '2nd Arch (CN VII: Facial)', '#FF7A00', 180)}
+              ${svgLabel('gp3', 110, 248, 218, 248, '3rd Arch (CN IX) & 3rd Pouch', '#39FF14', 200)}
+              ${svgLabel('gp4', 110, 325, 220, 318, '4th/6th Arch (CN X: Vagus)', '#B366FF', 190)}
+              ${svgLabel('gp5', 630, 105, 485, 105, '1st Cleft → Ext. Auditory Meatus', '#00E5FF', 205)}
+              ${svgLabel('gp6', 630, 175, 470, 175, '2nd Pouch → Palatine Tonsil', '#FFE600', 195)}
+              ${svgLabel('gp7', 630, 248, 472, 248, '3rd Pouch → Thymus + Inf. Para.', '#39FF14', 205)}
+              ${svgLabel('gp8', 630, 325, 472, 318, '4th Pouch → Sup. Parathyroid', '#B366FF', 195)}
+            </svg>`
+          }
+        ],
+        notesHtml: `
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q08</span><span class="written-meta">Standard Curriculum</span></div>
+            <div class="written-q">Types of Tracheoesophageal Fistula (T.E.F):</div>
+            <ul>
+              <li><strong>Cause:</strong> Abnormal posterior deviation of tracheoesophageal septum dividing foregut into trachea &amp; esophagus.</li>
+              <li><strong>Type 1 (Most Common — ~85–90%):</strong> Upper esophagus ends as a <strong>blind pouch (esophageal atresia)</strong> + lower esophagus opens into posterior wall of trachea. Causes <strong>Polyhydramnios</strong> &amp; choking/coughing on feeding!</li>
+              <li><strong>Type 2:</strong> Pure esophageal atresia (both ends blind, NO fistula).</li>
+              <li><strong>Type 3 (H-type):</strong> Fistula between intact trachea &amp; intact esophagus (NO atresia).</li>
+              <li><strong>Type 4:</strong> Upper esophageal segment opens into trachea + lower segment blind.</li>
+              <li><strong>Type 5:</strong> Both upper and lower esophageal segments open into trachea.</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q17</span><span class="written-meta">Appeared 3× | 5.5–6.5 Marks (2025–2026)</span></div>
+            <div class="written-q">Pharyngeal Pouches (Definition, Number &amp; Derivatives):</div>
+            <ul>
+              <li><strong>Definition &amp; Number:</strong> <strong>4 (or 5) pairs</strong> of endodermal outpocketings lining the inner lateral walls of the embryonic pharynx between pharyngeal arches.</li>
+              <li><strong>1st Pouch:</strong> Tympanic cavity (middle ear) &amp; Auditory (Eustachian) tube.</li>
+              <li><strong>2nd Pouch:</strong> Palatine tonsillar fossa &amp; epithelial lining of palatine tonsil.</li>
+              <li><strong>3rd Pouch:</strong> Dorsal wing → <strong>Inferior Parathyroid Gland (Parathyroid III)</strong>; Ventral wing → <strong>Thymus Gland</strong>.</li>
+              <li><strong>4th Pouch:</strong> Dorsal wing → <strong>Superior Parathyroid Gland (Parathyroid IV)</strong>; Ventral wing → small part of thymus / <strong>Ultimobranchial body (5th pouch) → Parafollicular (C) cells</strong> of thyroid!</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q18–Q21</span><span class="written-meta">Appeared 2× | 6.5–9 Marks (2025–2026)</span></div>
+            <div class="written-q">Derivatives of Pharyngeal Arches (Bones, Ligaments, Muscles, Nerves &amp; Arteries):</div>
+            <table class="note-table">
+              <tr><th>Arch</th><th>Bones &amp; Ligaments</th><th>Striated Muscles</th><th>Nerve &amp; Artery</th></tr>
+              <tr><td><strong>1st</strong></td><td><strong>Malleus, Incus</strong>, Maxilla, Mandible, Zygomatic; <strong>Sphenomandibular lig.</strong>, Ant. lig. of malleus</td><td><strong>Muscles of Mastication</strong> (temporalis, masseter, pterygoids), Mylohyoid, Ant. belly digastric, Tensor tympani, Tensor veli palatini</td><td><strong>CN V3</strong> (Mandibular); Maxillary A.</td></tr>
+              <tr><td><strong>2nd</strong></td><td><strong>Stapes</strong>, Styloid process, Lesser horn &amp; upper body of hyoid; <strong>Stylohyoid lig.</strong></td><td><strong>Muscles of Facial Expression</strong>, Buccinator, Platysma, Stapedius, Stylohyoid, Post. belly digastric</td><td><strong>CN VII</strong> (Facial); Stapedial / Hyoid A.</td></tr>
+              <tr><td><strong>3rd</strong></td><td><strong>Greater horn &amp; lower body of hyoid</strong></td><td><strong>Stylopharyngeus</strong> (only 1 muscle!)</td><td><strong>CN IX</strong> (Glossopharyngeal); Internal Carotid A.</td></tr>
+              <tr><td><strong>4th &amp; 6th</strong></td><td><strong>Laryngeal cartilages</strong> (Thyroid, Cricoid, Arytenoid, Corniculate, Cuneiform)</td><td>4th: Cricothyroid, Levator veli palatini, Pharyngeal constrictors.<br>6th: Intrinsic laryngeal muscles (except cricothyroid)</td><td><strong>CN X</strong> (4th: Sup. Laryngeal; 6th: Rec. Laryngeal); Aortic arch / Pulm. A.</td></tr>
+            </table>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q22</span><span class="written-meta">Standard Curriculum</span></div>
+            <div class="written-q">Congenital Anomalies of Face &amp; Palate:</div>
+            <ul>
+              <li><strong>Lateral Cleft Upper Lip (Hare Lip):</strong> Failure of fusion of <strong>Maxillary process + Medial nasal process</strong> (unilateral or bilateral).</li>
+              <li><strong>Median Cleft Upper Lip:</strong> Failure of fusion of the 2 <strong>Medial nasal processes</strong>.</li>
+              <li><strong>Oblique Facial Cleft:</strong> Failure of fusion of <strong>Maxillary + Lateral nasal processes</strong> (exposes nasolacrimal duct).</li>
+              <li><strong>Median Cleft Lower Lip:</strong> Failure of fusion of the 2 <strong>Mandibular processes</strong> (very rare).</li>
+              <li><strong>Macrostomia / Microstomia:</strong> Incomplete / excessive fusion of maxillary &amp; mandibular processes at mouth angle.</li>
+              <li><strong>Cleft Palate:</strong> Failure of the 2 <strong>Palatine shelves</strong> (of maxilla) to fuse with each other (and/or primary palate / nasal septum) in 7th–12th week.</li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>Gut Tube Rotation &amp; Clefts Summary</h4>
+            <ul>
+              <li><strong>Foregut (Celiac):</strong> Stomach rotates <strong>90° clockwise</strong>. <strong>Midgut (SMA):</strong> Herniates wk 6 → <strong>270° counterclockwise rotation</strong> → returns wk 10 (<strong>Meckel's diverticulum</strong> = vitelline duct remnant). <strong>Hindgut (IMA):</strong> Left 1/3 transverse colon → upper anal canal.</li>
+              <li><strong>Pharyngeal Clefts:</strong> ONLY <strong>1st Cleft</strong> persists → External Auditory Meatus; Clefts 2–4 obliterated (persistence = <strong>Branchial Cyst</strong> along anterior border of SCM!).</li>
+            </ul>
+          </div>
+        `,
+        highYield: [
+          { title: 'Midgut Rotation (270° CCW)', tag: 'EXAM TRAP', trap: true, text: 'Physiological umbilical hernia at week 6 → 270° COUNTERCLOCKWISE rotation around SMA → returns at week 10.' },
+          { title: '1st Pharyngeal Cleft ONLY', tag: 'MCQ', trap: false, text: '1st cleft forms External Auditory Meatus; clefts 2–4 are obliterated (persistence = Branchial Cyst along anterior border of SCM!).' },
+          { title: 'Cleft Lip vs Cleft Palate', tag: 'EXAM TRAP', trap: true, text: 'Cleft lip = Maxillary + Medial nasal prominences fail to fuse. Cleft palate = Palatine shelves fail to fuse.' }
+        ],
+        mcqs: [
+          { q: 'Midgut rotates through how many degrees and in which direction?', options: ['90° clockwise', '180° clockwise', '270° counterclockwise', '360° counterclockwise'], answer: 2, explain: 'Midgut rotates 270° counterclockwise around the SMA.' },
+          { q: 'Cleft lip is caused by failure of fusion between:', options: ['Two palatine shelves', 'Maxillary and medial nasal prominences', 'Mandibular prominences', '1st and 2nd arches'], answer: 1, explain: 'Upper lip forms from fusion of maxillary + medial nasal prominences.' }
+        ]
+      },
+
+      cvs: {
+        title: 'Lesson 7: Embryo — CVS & Heart',
+        model3d: {
+          label: '🧊 3D Heart (NIH)',
+          urls: [
+            'https://cdn.humanatlas.io/digital-objects/ref-organ/heart-female/latest/assets/3d-vh-f-heart.glb',
+            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Heart.glb'
+          ]
+        },
+        model3dAlt: {
+          label: '🧊 3D Full Vasculature',
+          urls: [
+            'https://cdn.humanatlas.io/digital-objects/ref-organ/blood-vasculature-female/latest/assets/3d-vh-f-blood-vasculature.glb',
+            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Blood_Vasculature.glb'
+          ]
+        },
+        cuts2d: [
+          {
+            title: '2D Coronal Cut — 4 Heart Chambers, Septa & Fetal Shunts',
+            svg: () => `<svg viewBox="0 0 740 430">
+              <!-- Outer Heart Silhouette -->
+              <path d="M 370 390 C 210 340 185 180 265 115 C 315 80 355 110 370 135 C 385 110 425 80 475 115 C 555 180 530 340 370 390 Z" fill="#182133" stroke="#FF2E93" stroke-width="6"/>
+              <!-- RA & RV (Right side of heart = viewer's left, Bright Blue) -->
+              <ellipse cx="295" cy="175" rx="52" ry="42" fill="#2979FF" fill-opacity="0.7" stroke="#fff" stroke-width="2"/>
+              <path d="M 245 235 L 355 235 L 355 350 Q 255 325 245 235 Z" fill="#00E5FF" fill-opacity="0.65" stroke="#fff" stroke-width="2"/>
+              <!-- LA & LV (Viewer's right, Vivid Coral Red) -->
+              <ellipse cx="445" cy="175" rx="52" ry="42" fill="#FF2E93" fill-opacity="0.75" stroke="#fff" stroke-width="2"/>
+              <path d="M 385 235 L 495 235 Q 485 325 385 355 Z" fill="#FF2A2A" fill-opacity="0.75" stroke="#fff" stroke-width="2"/>
+              <!-- Interatrial Septum + Foramen Ovale -->
+              <line x1="370" y1="130" x2="370" y2="215" stroke="#FFE600" stroke-width="8" stroke-dasharray="18,12"/>
+              <!-- Interventricular Septum (Membranous top + Muscular bottom) -->
+              <line x1="370" y1="225" x2="370" y2="265" stroke="#39FF14" stroke-width="10"/>
+              <line x1="370" y1="265" x2="370" y2="365" stroke="#FF7A00" stroke-width="12"/>
+              <!-- Aorta & Pulmonary Trunk + Ductus Arteriosus -->
+              <path d="M 415 135 Q 410 50 355 55" fill="none" stroke="#FF2A2A" stroke-width="16"/>
+              <path d="M 325 135 Q 325 75 280 75" fill="none" stroke="#2979FF" stroke-width="14"/>
+              <line x1="315" y1="78" x2="368" y2="62" stroke="#B366FF" stroke-width="7"/>
+
+              ${svgLabel('h1', 120, 62, 340, 70, 'Ductus Arteriosus → Lig. Arteriosum', '#B366FF', 225)}
+              ${svgLabel('h2', 605, 68, 412, 72, 'Aorta (Spiral AP Septum)', '#FF2A2A', 180)}
+              ${svgLabel('h3', 110, 175, 245, 175, 'Right Atrium (SVC/IVC)', '#2979FF', 170)}
+              ${svgLabel('h4', 620, 175, 495, 175, 'Left Atrium (Pulm. Veins)', '#FF2E93', 175)}
+              ${svgLabel('h5', 115, 295, 250, 295, 'Right Ventricle (TOF → RVH)', '#00E5FF', 195)}
+              ${svgLabel('h6', 615, 295, 485, 295, 'Left Ventricle (Thick Wall)', '#FF2A2A', 185)}
+              ${svgLabel('h7', 370, 410, 370, 250, 'Membranous VSD (Most Common!)', '#39FF14', 220)}
+            </svg>`
+          }
+        ],
+        notesHtml: `
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q09 &amp; Q10</span><span class="written-meta">Standard Curriculum</span></div>
+            <div class="written-q">Derivatives of Sinus Venosus &amp; Origin of Definitive Atria:</div>
+            <ul>
+              <li><strong>Sinus Venosus Derivatives:</strong>
+                <br>• <strong>Right Horn:</strong> Absorbed into Right Atrium → forms <strong>smooth posterior wall (Sinus Venarum)</strong> of RA + SA node.
+                <br>• <strong>Left Horn:</strong> Forms <strong>Coronary Sinus</strong> + Oblique vein of LA (of Marshall).
+              </li>
+              <li><strong>Definitive Right Atrium Origin:</strong> Rough anterior part (pectinate muscles &amp; auricle) = <strong>Primitive Atrium</strong>; Smooth posterior part (sinus venarum) = <strong>Right horn of Sinus Venosus</strong>.</li>
+              <li><strong>Definitive Left Atrium Origin:</strong> Rough auricle = <strong>Primitive Atrium</strong>; Smooth posterior wall = <strong>Absorbed Primitive Pulmonary Veins</strong>.</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q11, Q12, Q13 &amp; Q14</span><span class="written-meta">Standard Curriculum</span></div>
+            <div class="written-q">Interventricular Septum, Bulbus Cordis &amp; Truncus Arteriosus Derivatives:</div>
+            <ul>
+              <li><strong>Interventricular Septum (2 Parts):</strong>
+                <br>• <strong>Muscular part (lower thick):</strong> Upward growth from floor of primitive ventricle.
+                <br>• <strong>Membranous part (upper thin — most common VSD!):</strong> Formed by fusion of <strong>1) Aorticopulmonary (bulbar) ridges</strong> + <strong>2) Inferior endocardial cushion</strong> + <strong>3) Muscular IV septum</strong>.
+              </li>
+              <li><strong>Bulbus Cordis — Proximal 1/3:</strong> Trabeculated (rough) part of <strong>Right Ventricle</strong>.</li>
+              <li><strong>Bulbus Cordis — Middle (Conus Cordis):</strong> Smooth outflow tracts of BOTH ventricles — <strong>Infundibulum (conus arteriosus)</strong> of RV + <strong>Aortic vestibule</strong> of LV.</li>
+              <li><strong>Bulbus Cordis — Distal (Truncus Arteriosus):</strong> Divided by spiral AP septum (neural crest) → <strong>Ascending Aorta</strong> + <strong>Pulmonary Trunk</strong>!</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q15</span><span class="written-meta">Appeared 2× | 5 Marks (2025)</span></div>
+            <div class="written-q">Types of Atrial Septal Defect (ASD):</div>
+            <ul>
+              <li><strong>1. Ostium Secundum ASD (Most Common):</strong> Excessive resorption of septum primum or inadequate growth of septum secundum.</li>
+              <li><strong>2. Ostium Primum ASD:</strong> Failure of septum primum to fuse with endocardial cushions (common in Down syndrome).</li>
+              <li><strong>3. Sinus Venosus ASD:</strong> High defect near SVC entry (abnormal absorption of sinus venosus).</li>
+              <li><strong>4. Common Atrium (Cor Triloculare Biventriculare):</strong> Complete absence of interatrial septum.</li>
+              <li><strong>5. Probe Patent Foramen Ovale:</strong> Incomplete fusion of septum primum &amp; secundum after birth.</li>
+            </ul>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q16</span><span class="written-meta">Standard Curriculum</span></div>
+            <div class="written-q">Anomalies of Truncus Arteriosus (AP Septum Defects):</div>
+            <ul>
+              <li><strong>1. Persistent Truncus Arteriosus:</strong> Complete failure of AP septum to form → single vessel overrides both ventricles (+ VSD).</li>
+              <li><strong>2. Transposition of Great Arteries (TGA):</strong> AP septum fails to <strong>SPIRAL</strong> → Aorta arises from RV, Pulmonary trunk from LV.</li>
+              <li><strong>3. Tetralogy of Fallot (PROVe):</strong> Unequal anterior/superior displacement of AP septum → <strong>P</strong>ulmonary stenosis, <strong>R</strong>V hypertrophy, <strong>O</strong>verriding aorta, <strong>V</strong>SD.</li>
+              <li><strong>Fetal Shunts Fate:</strong> Ductus venosus → Lig. venosum | Ductus arteriosus → Lig. arteriosum | Umbilical vein → Lig. teres hepatis | Foramen ovale → Fossa ovalis.</li>
+            </ul>
+          </div>
+        `,
+        highYield: [
+          { title: 'Tetralogy of Fallot (PROVe)', tag: 'EXAM TRAP', trap: true, text: 'Pulmonary stenosis + RVH + Overriding Aorta + VSD — unequal anterior/superior AP septum displacement!' },
+          { title: 'Spiral AP Septum Anomalies', tag: 'EXAM TRAP', trap: true, text: 'No septum = Persistent Truncus Arteriosus. Straight (non-spiral) septum = Transposition of Great Arteries (TGA).' },
+          { title: 'Most Common ASD & VSD', tag: 'MCQ', trap: false, text: 'Most common ASD = Ostium Secundum. Most common VSD = Membranous part.' }
+        ],
+        mcqs: [
+          { q: 'Failure of the aorticopulmonary septum to take a SPIRAL course causes:', options: ['Tetralogy of Fallot', 'Persistent truncus arteriosus', 'Transposition of great arteries (TGA)', 'Ostium secundum ASD'], answer: 2, explain: 'Straight AP septum → TGA.' },
+          { q: 'The MOST common site of Ventricular Septal Defect (VSD) is:', options: ['Muscular part', 'Membranous part', 'Sinus venosus', 'Ostium primum'], answer: 1, explain: 'Membranous VSD is the most common congenital heart defect.' }
+        ]
+      }
+    };
+
+    // ============================================================
+    // 2. 3D ARTERIES & NERVES OVERLAYS + KB
+    // ============================================================
+    const ANATOMY_KB = [
+      { match: /fundus/i, summary: 'Dome-shaped upper uterus ABOVE uterine tube openings.', arterial: 'Uterine A. + Ovarian A.', lymphatics: 'Para-aortic & superficial inguinal nodes.' },
+      { match: /uterus|myometrium|endometrium|body/i, summary: 'Piriform organ (30–40 g); Anteverted & Anteflexed. Use 3D Coronal Cut to see uterine cavity!', arterial: 'Uterine A. (Internal Iliac A.).', nerve: 'T12–L1 Sympathetic + S2–S4 Parasympathetic.', clinical: 'Primary support = Levator Ani + Cardinal Ligament.' },
+      { match: /cervix|cervical/i, summary: 'Lower neck (2.5 cm): Internal & External Os.', clinical: 'Cardinal ligament supports cervix; Uterine A. crosses superior to Ureter 2 cm laterally.' },
+      { match: /vagina|fornix/i, summary: 'Anterior wall 7.5 cm / Posterior wall 9 cm; 4 fornices.', clinical: 'Posterior fornix → Culdocentesis into Pouch of Douglas!' },
+      { match: /fallopian|tube|ampulla/i, summary: '10 cm tube in Mesosalpinx.', clinical: 'Ampulla = most common site of fertilization!' },
+      { match: /ovary|ovarian/i, summary: '4×2×1 cm, grayish-pink, attached via Mesovarium (NOT between 2 layers of broad lig.).', venous: 'Right → IVC | Left → Left Renal Vein.' },
+      { match: /sacrum|coccyx/i, summary: 'Posterior bony pelvis; Sacral Promontory = posterior pelvic inlet.' },
+      { match: /ilium|ischium|pubis|pelvis|hip/i, summary: 'Female pelvis: wide subpubic angle (>80–90°), oval inlet, everted ischial tuberosities.', clinical: 'Ischial Spine = Pudendal Nerve Block landmark.' },
+      { match: /placenta|cord/i, summary: '500 g; Decidua Basalis (Maternal) + Chorion Frondosum (Fetal); 2 Umbilical A. (deoxy) + 1 Umbilical V. (oxy).' },
+      { match: /bladder|urethra/i, summary: 'Epithelium = Urogenital sinus (Endoderm); Smooth Trigone = Mesonephric ducts (Mesoderm).', nerve: 'Parasympathetic S2–S4 (detrusor).' },
+      { match: /kidney|renal|calyx|cortex|medulla/i, summary: 'Metanephros: Ureteric bud (collecting system) + Metanephric blastema (nephrons).', clinical: 'Horseshoe kidney trapped under IMA!' },
+      { match: /heart|ventricle|atrium|aorta|pulmonary|vena/i, summary: 'Use 3D Coronal Cut to see chambers! Spiral AP septum divides truncus arteriosus into Aorta & Pulmonary trunk.' }
+    ];
+
+    function makeTube(pts, r, color) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+      const mat = new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.25, side: THREE.DoubleSide });
+      return new THREE.Mesh(new THREE.TubeGeometry(curve, 36, r, 14, false), mat);
+    }
+
+    function buildOverlay(type) {
+      const items = [];
+      if (type === 'uterus') {
+        const utA = new THREE.Group();
+        [-1, 1].forEach(s => utA.add(makeTube([[s*2.45,-1.15,0.2],[s*1.42,-0.95,0.28],[s*0.85,-0.55,0.22],[s*0.95,0.4,0.15],[s*0.98,1.15,0.08]], 0.07, 0xff2a2a)));
+        items.push({ name: 'Uterine Artery (OVER Ureter)', group: utA, color: '#FF2A2A', kb: { summary: 'Branch of Ant. Division of Internal Iliac A.; crosses SUPERIOR to Ureter ("water under the bridge") 2 cm lateral to cervix.' } });
+
+        const uret = new THREE.Group();
+        [-1, 1].forEach(s => uret.add(makeTube([[s*1.65,1.95,-0.35],[s*1.48,-0.15,-0.15],[s*1.35,-1.12,0.22],[s*0.95,-2.05,0.72]], 0.068, 0xffe600)));
+        items.push({ name: 'Ureter ("Water under bridge")', group: uret, color: '#FFE600', kb: { summary: 'Passes INFERIOR to Uterine Artery 2 cm lateral to cervix; at risk during hysterectomy.' } });
+
+        const ovV = new THREE.Group();
+        [-1, 1].forEach(s => ovV.add(makeTube([[s*2.65,2.35,-0.25],[s*2.25,1.45,-0.25],[s*1.8,0.72,-0.22]], 0.07, 0x2979ff)));
+        items.push({ name: 'Ovarian Vein (R→IVC / L→L.Renal)', group: ovV, color: '#2979FF', kb: { summary: 'Travels in Suspensory Ligament. Right Ovarian Vein → IVC; Left Ovarian Vein → Left Renal Vein.' } });
+
+        const nvg = new THREE.Group();
+        [-1, 1].forEach(s => nvg.add(makeTube([[s*2.2,-0.35,-0.95],[s*1.45,-0.85,-0.45],[s*0.95,-1.05,-0.05]], 0.052, 0x39ff14)));
+        items.push({ name: 'Uterovaginal & Pelvic Splanchnic N. (S2–S4)', group: nvg, color: '#39FF14', kb: { summary: 'Autonomic nerve supply: Parasympathetic S2–S4 + Sympathetic T12–L1.' } });
+      } else if (type === 'pelvis') {
+        const iliacA = new THREE.Group();
+        [-1, 1].forEach(s => {
+          iliacA.add(makeTube([[s*0.18,2.25,-0.55],[s*0.85,1.35,-0.45],[s*1.65,0.35,0.45]], 0.095, 0xff2a2a));
+          iliacA.add(makeTube([[s*0.85,1.35,-0.45],[s*0.95,0.45,-0.65],[s*0.85,-0.55,-0.35],[s*0.55,-1.35,0.15]], 0.078, 0xff2a2a));
+        });
+        items.push({ name: 'Internal Iliac Artery (Ant. & Post.)', group: iliacA, color: '#FF2A2A', kb: { summary: 'Posterior division (3 ILS): Iliolumbar, Lateral sacral, Superior gluteal. Anterior division: Uterine, Vaginal, Obturator, Internal pudendal, Vesical, Middle rectal.' } });
+
+        const iliacV = new THREE.Group();
+        [-1, 1].forEach(s => iliacV.add(makeTube([[s*0.35,2.25,-0.7],[s*1.02,1.3,-0.6],[s*1.1,0.25,-0.78]], 0.1, 0x2979ff)));
+        items.push({ name: 'Internal & Common Iliac Veins', group: iliacV, color: '#2979FF', kb: { summary: 'Drain pelvic venous plexuses into IVC; communicate with Batson’s vertebral plexus.' } });
+
+        const sacN = new THREE.Group();
+        [-1, 1].forEach(s => sacN.add(makeTube([[s*0.45,1.55,-0.85],[s*0.85,0.55,-0.95],[s*1.25,-0.35,-1.15],[s*1.45,-1.35,-1.25]], 0.08, 0xffe600)));
+        items.push({ name: 'Sacral Plexus (L4–S4) & Sciatic N.', group: sacN, color: '#FFE600', kb: { summary: 'Lies on anterior surface of Piriformis; gives Sciatic N. (L4–S3) & Pudendal N. (S2–S4).' } });
+
+        const pudN = new THREE.Group();
+        [-1, 1].forEach(s => pudN.add(makeTube([[s*0.78,-0.15,-0.95],[s*1.38,-0.78,-0.72],[s*1.25,-1.25,-0.15],[s*0.65,-1.55,0.45]], 0.06, 0x39ff14)));
+        items.push({ name: 'Pudendal Nerve (S2–S4) at Ischial Spine', group: pudN, color: '#39FF14', kb: { summary: 'Hooks Ischial Spine → Alcock’s canal. Main somatic nerve of perineum (blocked at Ischial Spine!).' } });
+      }
+      return items;
+    }
+
+    // ============================================================
+    // 3. APP STATE & THREE.JS ENGINE
+    // ============================================================
+    const state = {
+      lessonId: 'female',
+      viewType: '3d', // '3d' | '3d_alt' | '2d'
+      cut2dIndex: 0,
+      mode: 'study',
+      selectedId: null,
+      revealedIds: new Set(),
+      revealed2dIds: new Set(),
+      showCallouts: true,
+      colorCode: true,
+      showNV: true,
+      xray: false,
+      cutAxis: 'off',
+      cutOffset: 0,
+      cutFlip: 1,
+      parts: [],
+      quiz: { order: [], index: 0, revealed: false },
+      mcqAnswers: {}
+    };
+
+    const canvas = document.getElementById('three-canvas');
+    const viewportWrap = document.getElementById('viewport-wrap');
+    const calloutSvg = document.getElementById('callout-svg');
+    const calloutLayer = document.getElementById('callout-layer');
+    const cut2dStage = document.getElementById('cut2d-stage');
+    const cut2dTitle = document.getElementById('cut2d-title');
+    const cut2dSwitcher = document.getElementById('cut2d-switcher');
+    const cut2dCanvasWrap = document.getElementById('cut2d-canvas-wrap');
+    const cut2dImg = document.getElementById('cut2d-img');
+    const cut2dSvg = document.getElementById('cut2d-svg');
+    const cut2dChips = document.getElementById('cut2d-chips');
+    const workspaceEl = document.querySelector('.workspace');
+    const resizerEl = document.getElementById('panel-resizer');
+    let cut2dChipEls = {};
+    let selected2dId = null;
+    let quiz2d = { order: [], index: 0, revealed: false };
+    const btnView3d = document.getElementById('btn-view-3d');
+    const btnView3dAlt = document.getElementById('btn-view-3d-alt');
+    const btnView2d = document.getElementById('btn-view-2d');
+    const controls3dOnly = document.getElementById('controls-3d-only');
+    const cutPanel = document.getElementById('cut-panel');
+    const dissectBar = document.getElementById('dissect-bar');
+    const loaderOverlay = document.getElementById('loader-overlay');
+    const loaderText = document.getElementById('loader-text');
+    const loaderSub = document.getElementById('loader-sub');
+    const sourceText = document.getElementById('source-text');
+    const cutSlider = document.getElementById('cut-slider');
+    const btnHideSelected = document.getElementById('btn-hide-selected');
+    const reviewHud = document.getElementById('review-hud');
+    const reviewProgress = document.getElementById('review-progress');
+    const quizHud = document.getElementById('quiz-hud');
+    const quizCounter = document.getElementById('quiz-counter');
+    const quizPrompt = document.getElementById('quiz-prompt');
+    const quizHintBox = document.getElementById('quiz-hint-box');
+    const btnQuizReveal = document.getElementById('btn-quiz-reveal');
+    const btnQuizNext = document.getElementById('btn-quiz-next');
+    const tabNotes = document.getElementById('tab-notes');
+    const structureCard = document.getElementById('structure-card');
+    const quickList = document.getElementById('quick-structure-list');
+    const structureCount = document.getElementById('structure-count');
+    const hyTitle = document.getElementById('hy-title');
+    const hyList = document.getElementById('hy-list');
+    const mcqList = document.getElementById('mcq-list');
+    const mcqScore = document.getElementById('mcq-score');
+    const sidePanel = document.getElementById('side-panel');
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.localClippingEnabled = true;
+
+    const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 200);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 1.4;
+    controls.maxDistance = 18;
+
+    // Bright, crisp lighting so vivid colors POP clearly!
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const keyL = new THREE.DirectionalLight(0xffffff, 0.95); keyL.position.set(5, 8, 7); scene.add(keyL);
+    const fillL = new THREE.DirectionalLight(0xdbeafe, 0.55); fillL.position.set(-7, 3, 5); scene.add(fillL);
+    const rimL = new THREE.DirectionalLight(0xffffff, 0.5); rimL.position.set(0, 4, -8); scene.add(rimL);
+
+    const gltfLoader = new THREE.GLTFLoader();
+    gltfLoader.setCrossOrigin('anonymous');
+
+    let currentModelGroup = null;
+    let overlayGroup = null;
+    let chipElements = {};
+    const defaultCam = { pos: [0, 0.6, 6.8], target: [0, 0, 0] };
+
+    const camAnim = {
+      active: false, startPos: new THREE.Vector3(), endPos: new THREE.Vector3(),
+      startTarget: new THREE.Vector3(), endTarget: new THREE.Vector3(), progress: 0, duration: 0.6
+    };
+    function flyCameraTo(posArr, targetArr) {
+      camAnim.startPos.copy(camera.position);
+      camAnim.endPos.set(posArr[0], posArr[1], posArr[2]);
+      camAnim.startTarget.copy(controls.target);
+      camAnim.endTarget.set(targetArr[0], targetArr[1], targetArr[2]);
+      camAnim.progress = 0;
+      camAnim.active = true;
+    }
+    controls.addEventListener('start', () => { camAnim.active = false; });
+
+    function cleanName(raw) {
+      return raw.replace(/^VH_[FM]_/i, '').replace(/^3d-vh-[fm]-/i, '').replace(/_L$/i, ' (Left)').replace(/_R$/i, ' (Right)').replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim();
+    }
+    function matchKB(raw) { return ANATOMY_KB.find(e => e.match.test(raw)) || null; }
+
+    function applyCutSection() {
+      const planes = state.cutAxis === 'off' ? [] : [clipPlane];
+      if (state.cutAxis === 'coronal') clipPlane.normal.set(0, 0, -1 * state.cutFlip);
+      else if (state.cutAxis === 'sagittal') clipPlane.normal.set(-1 * state.cutFlip, 0, 0);
+      else if (state.cutAxis === 'axial') clipPlane.normal.set(0, -1 * state.cutFlip, 0);
+      clipPlane.constant = state.cutOffset;
+
+      state.parts.forEach(p => {
+        if (p.isOverlay) return;
+        p.meshes.forEach(m => {
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          mats.forEach(mat => { if (mat) { mat.clippingPlanes = planes; mat.side = THREE.DoubleSide; mat.needsUpdate = true; } });
+        });
+      });
+    }
+
+    function applyColorAndXray() {
+      state.parts.forEach(p => {
+        p.meshes.forEach(m => {
+          if (!m.material) return;
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          mats.forEach(mat => {
+            if (!p.isOverlay && mat.color) {
+              if (state.colorCode) {
+                mat.color.set(p.color);
+                if (mat.emissive && state.selectedId !== p.id) {
+                  mat.emissive.set(p.color);
+                  mat.emissiveIntensity = 0.14; // bright, clear textbook pop!
+                }
+              } else {
+                if (m.userData.origColor) mat.color.copy(m.userData.origColor);
+                if (mat.emissive && state.selectedId !== p.id) {
+                  mat.emissive.setHex(0x000000);
+                  mat.emissiveIntensity = 0;
+                }
+              }
+            }
+            if (state.xray && !p.isOverlay) {
+              mat.transparent = true;
+              mat.opacity = p.id === state.selectedId ? 0.95 : 0.25;
+              mat.depthWrite = p.id === state.selectedId;
+            } else {
+              mat.transparent = m.userData.origTransparent;
+              mat.opacity = m.userData.origOpacity;
+              mat.depthWrite = true;
+            }
+            mat.needsUpdate = true;
+          });
+        });
+      });
+    }
+
+    function loadGltfFallback(urls, idx = 0) {
+      return new Promise((resolve, reject) => {
+        if (idx >= urls.length) { reject(new Error('CDN failed')); return; }
+        gltfLoader.load(urls[idx], g => resolve(g), undefined, () => loadGltfFallback(urls, idx + 1).then(resolve).catch(reject));
+      });
+    }
+
+    async function load3DModel(modelSpec) {
+      if (!modelSpec) return;
+      loaderOverlay.classList.remove('hidden');
+      loaderText.textContent = `Loading ${modelSpec.label}...`;
+      try {
+        const gltf = await loadGltfFallback(modelSpec.urls);
+        if (currentModelGroup) { scene.remove(currentModelGroup); currentModelGroup = null; }
+        if (overlayGroup) { scene.remove(overlayGroup); overlayGroup = null; }
+
+        const wrapper = new THREE.Group();
+        const model = gltf.scene;
+        wrapper.add(model);
+        model.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3(), center = new THREE.Vector3();
+        box.getSize(size); box.getCenter(center);
+        const scale = 4.6 / (Math.max(size.x, size.y, size.z) || 1);
+        model.scale.setScalar(scale);
+        model.position.copy(center).multiplyScalar(-scale);
+        wrapper.updateMatrixWorld(true);
+        scene.add(wrapper);
+        currentModelGroup = wrapper;
+
+        const isVascModel = modelSpec.urls[0].includes('blood-vasculature');
+        const KEEP_VASC = /aorta|vena|cava|pulmonary|iliac|renal|ovarian|uterine|mesenteric|celiac|brachiocephalic|subclavian|carotid|pudendal|obturator|gonadal|azygos|coronary/i;
+
+        const rawMeshes = [];
+        model.traverse(o => {
+          if (o.isMesh) {
+            const rname = (o.name || (o.parent && o.parent.name) || '');
+            if (isVascModel && !KEEP_VASC.test(rname)) {
+              o.visible = false;
+              return;
+            }
+            // Convert to clean matte/bright Lambert material so vivid colors never look muddy/dark!
+            const origMat = Array.isArray(o.material) ? o.material[0] : o.material;
+            const origColor = origMat && origMat.color ? origMat.color.clone() : new THREE.Color(0xd96b83);
+            o.material = new THREE.MeshLambertMaterial({ color: origColor, side: THREE.DoubleSide });
+            o.userData.origColor = origColor;
+            o.userData.origOpacity = 1;
+            o.userData.origTransparent = false;
+            rawMeshes.push(o);
+          }
+        });
+
+        // Re-center & zoom tightly on visible meshes only (removes empty head/eye gap on Full Vasculature!)
+        if (isVascModel && rawMeshes.length) {
+          const vBox = new THREE.Box3();
+          rawMeshes.forEach(m => vBox.expandByObject(m));
+          const vSize = new THREE.Vector3(), vCenter = new THREE.Vector3();
+          vBox.getSize(vSize); vBox.getCenter(vCenter);
+          const vScale = 4.6 / (Math.max(vSize.x, vSize.y, vSize.z) || 1);
+          model.scale.multiplyScalar(vScale);
+          model.position.sub(vCenter).multiplyScalar(vScale);
+          wrapper.updateMatrixWorld(true);
+        }
+
+        const grouped = new Map();
+        rawMeshes.forEach((m, i) => {
+          const raw = m.name || (m.parent && m.parent.name) || `Part_${i+1}`;
+          if (/^Scene$|^RootNode$/i.test(raw)) return;
+          const clean = cleanName(raw);
+          if (!grouped.has(clean)) grouped.set(clean, { raw, name: clean, meshes: [] });
+          grouped.get(clean).meshes.push(m);
+        });
+
+        state.parts = [];
+        let idx = 0;
+        grouped.forEach(g => {
+          const id = 'p_' + idx;
+          const pb = new THREE.Box3();
+          g.meshes.forEach(m => { m.userData.partId = id; pb.expandByObject(m); });
+          const pc = new THREE.Vector3(), ps = new THREE.Vector3();
+          pb.getCenter(pc); pb.getSize(ps);
+          const dir = pc.clone().normalize();
+          if (dir.lengthSq() < 0.01) dir.set(0, 0.2, 1);
+          const dist = Math.max(3.2, Math.min(6.2, ps.length() * 2 + 2.4));
+          const cpos = pc.clone().add(new THREE.Vector3(dir.x*1.4, dir.y*0.9+0.4, Math.max(0.7, Math.abs(dir.z))*dist));
+          state.parts.push({
+            id, name: g.name, meshes: g.meshes,
+            anchor: [pc.x, pc.y, pc.z],
+            camera: { pos: [cpos.x, cpos.y, cpos.z], target: [pc.x, pc.y, pc.z] },
+            kb: matchKB(g.raw + ' ' + g.name),
+            color: VIVID_PALETTE[idx % VIVID_PALETTE.length],
+            hidden: false, isOverlay: false
+          });
+          idx++;
+        });
+
+        if (modelSpec.overlay) {
+          overlayGroup = new THREE.Group();
+          buildOverlay(modelSpec.overlay).forEach(it => {
+            const id = 'nv_' + idx;
+            const meshes = [], pb = new THREE.Box3();
+            it.group.traverse(c => {
+              if (c.isMesh) { c.userData.partId = id; c.userData.origOpacity = 1; c.userData.origTransparent = false; meshes.push(c); pb.expandByObject(c); }
+            });
+            overlayGroup.add(it.group);
+            const pc = new THREE.Vector3(); pb.getCenter(pc);
+            const anc = [pb.max.x * 0.72, pc.y, pc.z + 0.2];
+            state.parts.push({
+              id, name: it.name, meshes, anchor: anc,
+              camera: { pos: [anc[0]*1.4, anc[1]+0.6, 5.2], target: [anc[0]*0.6, anc[1], 0] },
+              kb: it.kb, color: it.color, hidden: !state.showNV, isOverlay: true
+            });
+            idx++;
+          });
+          overlayGroup.visible = state.showNV;
+          scene.add(overlayGroup);
+        }
+
+        state.selectedId = null;
+        state.revealedIds.clear();
+        btnHideSelected.disabled = true;
+        applyColorAndXray();
+        applyCutSection();
+        buildCalloutChips();
+        renderStructureCard(null);
+        renderQuickList();
+        flyCameraTo(defaultCam.pos, defaultCam.target);
+        if (state.mode === 'quiz') startQuiz(false);
+        else updateModeUI();
+        loaderOverlay.classList.add('hidden');
+      } catch (e) {
+        loaderText.textContent = '3D model CDN failed — switch to 📐 2D Transverse Cut or Study Notes!';
+        setTimeout(() => loaderOverlay.classList.add('hidden'), 1800);
+      }
+    }
+
+    // ============================================================
+    // 4. LESSON SWITCHING + 2D TRANSVERSE CUT RENDERER
+    // ============================================================
+    function loadLesson(lessonId) {
+      state.lessonId = lessonId;
+      state.cut2dIndex = 0;
+      state.revealed2dIds.clear();
+      document.querySelectorAll('.lesson-tab').forEach(b => b.classList.toggle('active', b.dataset.lesson === lessonId));
+
+      const lesson = LESSONS[lessonId];
+      // Render Study Notes, High-Yield, MCQs immediately!
+      tabNotes.innerHTML = `<h3 style="font-size:15px;color:#fff;margin-bottom:10px;">${lesson.title}</h3>` + lesson.notesHtml;
+      hyTitle.textContent = lesson.title + ' — High-Yield';
+      hyList.innerHTML = lesson.highYield.map(h => `
+        <div class="hy-card ${h.trap ? 'trap' : ''}">
+          <div class="hy-card-top"><span class="hy-card-title">${h.title}</span><span class="hy-badge">${h.tag}</span></div>
+          <p>${h.text}</p>
+        </div>
+      `).join('');
+      renderMcqs(lesson);
+
+      // Configure 3D vs 2D buttons for this lesson
+      if (lesson.model3d) {
+        btnView3d.classList.remove('hidden');
+        btnView3d.textContent = lesson.model3d.label;
+      } else {
+        btnView3d.classList.add('hidden');
+      }
+      if (lesson.model3dAlt) {
+        btnView3dAlt.classList.remove('hidden');
+        btnView3dAlt.textContent = lesson.model3dAlt.label;
+      } else {
+        btnView3dAlt.classList.add('hidden');
+      }
+
+      // Default to 3D if lesson has a 3D model, else 2D Transverse Cut!
+      if (lesson.model3d) {
+        setViewType('3d');
+      } else {
+        setViewType('2d');
+      }
+    }
+
+    function setViewType(type) {
+      state.viewType = type;
+      const lesson = LESSONS[state.lessonId];
+      btnView3d.classList.toggle('active', type === '3d');
+      btnView3dAlt.classList.toggle('active', type === '3d_alt');
+      btnView2d.classList.toggle('active', type === '2d');
+
+      const is2d = type === '2d';
+      cut2dStage.classList.toggle('hidden', !is2d);
+      controls3dOnly.style.display = is2d ? 'none' : 'flex';
+      cutPanel.classList.toggle('hidden', is2d);
+      dissectBar.classList.toggle('hidden', is2d);
+      calloutLayer.style.display = is2d ? 'none' : 'block';
+      calloutSvg.style.display = is2d ? 'none' : 'block';
+
+      if (is2d) {
+        sourceText.textContent = `${lesson.title} — 2D Transverse Cut`;
+        render2DCut();
+      } else {
+        const spec = type === '3d_alt' ? lesson.model3dAlt : lesson.model3d;
+        sourceText.textContent = `${lesson.title} — ${spec.label}`;
+        load3DModel(spec);
+      }
+    }
+
+    function getCurrent2DCut() {
+      const cuts = REAL_2D_DIAGRAMS[state.lessonId] || [];
+      return cuts[state.cut2dIndex] || cuts[0] || null;
+    }
+
+    function render2DCut() {
+      const cuts = REAL_2D_DIAGRAMS[state.lessonId] || [];
+      if (!cuts.length) return;
+      const cut = cuts[state.cut2dIndex] || cuts[0];
+      cut2dTitle.textContent = cut.title;
+
+      cut2dSwitcher.innerHTML = cuts.length > 1 ? cuts.map((c, i) =>
+        `<button class="cut2d-tab ${i === state.cut2dIndex ? 'active' : ''}" data-i="${i}">${c.label}</button>`
+      ).join('') : '';
+      cut2dSwitcher.querySelectorAll('.cut2d-tab').forEach(b => {
+        b.addEventListener('click', () => {
+          state.cut2dIndex = Number(b.dataset.i);
+          state.revealed2dIds.clear();
+          selected2dId = null;
+          render2DCut();
+        });
+      });
+
+      selected2dId = null;
+      build2DChips(cut);
+      cut2dImg.onload = () => {
+        if (state.mode === 'quiz') start2DQuiz(false);
+        else { updateModeUI(); layout2DCallouts(); }
+      };
+      cut2dImg.src = cut.src;
+      cut2dImg.alt = cut.title;
+      if (cut2dImg.complete) {
+        if (state.mode === 'quiz') start2DQuiz(false);
+        else { updateModeUI(); setTimeout(layout2DCallouts, 30); }
+      }
+    }
+
+    function build2DChips(cut) {
+      cut2dChips.innerHTML = '';
+      cut2dChipEls = {};
+      (cut.hotspots || []).forEach(hs => {
+        const chip = document.createElement('button');
+        chip.className = 'callout-chip';
+        chip.style.borderColor = hs.color;
+        chip.innerHTML = `<span class="chip-dot" style="background:${hs.color}"></span><span class="chip-text"></span>`;
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handle2DClick(hs.id);
+        });
+        cut2dChips.appendChild(chip);
+        cut2dChipEls[hs.id] = chip;
+      });
+    }
+
+    function handle2DClick(id) {
+      const cut = getCurrent2DCut();
+      if (!cut) return;
+      const hs = cut.hotspots.find(h => h.id === id);
+      if (!hs) return;
+
+      if (state.mode === 'quiz') {
+        if (id === quiz2d.order[quiz2d.index]) {
+          if (!quiz2d.revealed) reveal2DQuiz();
+          else next2DQuiz();
+        }
+        return;
+      }
+      if (state.mode === 'review') {
+        state.revealed2dIds.add(id);
+      }
+      selected2dId = id;
+      renderStructureCard(hs);
+      activatePanelTab('info');
+      apply2DReviewState();
+      layout2DCallouts();
+    }
+
+    function start2DQuiz(shuffle) {
+      const cut = getCurrent2DCut();
+      if (!cut) return;
+      const ids = cut.hotspots.map(h => h.id);
+      if (shuffle) for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+      quiz2d = { order: ids, index: 0, revealed: false };
+      load2DQuizQ();
+    }
+
+    function load2DQuizQ() {
+      const cut = getCurrent2DCut();
+      if (!cut || !quiz2d.order.length) return;
+      const hs = cut.hotspots.find(h => h.id === quiz2d.order[quiz2d.index]);
+      if (!hs) return;
+      quiz2d.revealed = false;
+      quizHud.classList.remove('hidden');
+      quizCounter.textContent = `${quiz2d.index + 1} / ${quiz2d.order.length}`;
+      quizPrompt.textContent = 'What is this pointed structure on the 2D Cut? Click the hidden label to reveal.';
+      quizHintBox.classList.add('hidden');
+      quizHintBox.textContent = '💡 Hint: ' + (hs.kb ? hs.kb.summary : 'Look closely at the pointer dot on the 2D illustration.');
+      btnQuizReveal.classList.remove('hidden');
+      btnQuizNext.classList.add('hidden');
+      apply2DReviewState();
+      layout2DCallouts();
+    }
+
+    function reveal2DQuiz() {
+      const cut = getCurrent2DCut();
+      const hs = cut && cut.hotspots.find(h => h.id === quiz2d.order[quiz2d.index]);
+      if (!hs) return;
+      quiz2d.revealed = true;
+      quizPrompt.textContent = `✓ ${hs.name} — Click the green label or "Next Structure →"`;
+      btnQuizReveal.classList.add('hidden');
+      btnQuizNext.classList.remove('hidden');
+      renderStructureCard(hs);
+      activatePanelTab('info');
+      apply2DReviewState();
+      layout2DCallouts();
+    }
+
+    function next2DQuiz() {
+      if (!quiz2d.order.length) return;
+      quiz2d.index = (quiz2d.index + 1) % quiz2d.order.length;
+      load2DQuizQ();
+    }
+
+    function apply2DReviewState() {
+      const cut = getCurrent2DCut();
+      if (!cut) return;
+      const qTarget = state.mode === 'quiz' ? quiz2d.order[quiz2d.index] : null;
+      let rev = 0;
+      cut.hotspots.forEach(hs => {
+        const chip = cut2dChipEls[hs.id];
+        if (!chip) return;
+        const txt = chip.querySelector('.chip-text');
+        chip.classList.remove('selected', 'masked', 'quiz-target', 'quiz-revealed');
+
+        if (state.mode === 'study') {
+          txt.textContent = hs.name;
+          if (selected2dId === hs.id) chip.classList.add('selected');
+        } else if (state.mode === 'review') {
+          if (state.revealed2dIds.has(hs.id)) {
+            txt.textContent = hs.name;
+            rev++;
+            if (selected2dId === hs.id) chip.classList.add('selected');
+          } else {
+            txt.textContent = '••••••';
+            chip.classList.add('masked');
+          }
+        } else if (state.mode === 'quiz' && hs.id === qTarget) {
+          if (quiz2d.revealed) {
+            txt.textContent = '✓ ' + hs.name + ' (Next →)';
+            chip.classList.add('quiz-revealed');
+          } else {
+            txt.textContent = '? What is this? (Click)';
+            chip.classList.add('masked', 'quiz-target');
+          }
+        }
+      });
+      if (state.viewType === '2d' && state.mode === 'review') {
+        reviewProgress.textContent = `2D Cut Revealed ${rev} / ${cut.hotspots.length} — Click any hidden label`;
+      }
+    }
+
+    function layout2DCallouts() {
+      if (state.viewType !== '2d') return;
+      const cut = getCurrent2DCut();
+      if (!cut) return;
+      const wrapR = cut2dCanvasWrap.getBoundingClientRect();
+      const imgR = cut2dImg.getBoundingClientRect();
+      if (!wrapR.width || !imgR.width) return;
+
+      cut2dSvg.innerHTML = '';
+      const qTarget = state.mode === 'quiz' ? quiz2d.order[quiz2d.index] : null;
+      const items = [];
+
+      cut.hotspots.forEach(hs => {
+        const chip = cut2dChipEls[hs.id];
+        if (!chip) return;
+        const show = state.mode === 'quiz' ? hs.id === qTarget : true;
+        chip.style.display = show ? 'flex' : 'none';
+        if (!show) return;
+
+        const ax = (imgR.left - wrapR.left) + (hs.x / 100) * imgR.width;
+        const ay = (imgR.top - wrapR.top) + (hs.y / 100) * imgR.height;
+        items.push({ hs, ax, ay });
+      });
+
+      const w = wrapR.width, h = wrapR.height;
+      const leftSide = items.filter(it => it.ax < w * 0.5).sort((a, b) => a.ay - b.ay);
+      const rightSide = items.filter(it => it.ax >= w * 0.5).sort((a, b) => a.ay - b.ay);
+      const topM = state.mode === 'study' ? 20 : 88;
+      const botM = h - 22;
+      const minGap = 30;
+
+      function placeCol(col, isLeft) {
+        col.forEach(it => { it.ly = Math.max(topM, Math.min(botM, it.ay)); });
+        for (let i = 1; i < col.length; i++) if (col[i].ly - col[i-1].ly < minGap) col[i].ly = col[i-1].ly + minGap;
+        if (col.length && col[col.length-1].ly > botM) {
+          col[col.length-1].ly = botM;
+          for (let i = col.length-2; i >= 0; i--) if (col[i+1].ly - col[i].ly < minGap) col[i].ly = col[i+1].ly - minGap;
+        }
+        const colX = isLeft ? Math.max(102, w * 0.12) : Math.min(w - 102, w * 0.88);
+        col.forEach(it => {
+          const chip = cut2dChipEls[it.hs.id];
+          if (!chip) return;
+          let lx = colX, ly = it.ly;
+          if (state.mode === 'quiz') {
+            lx = isLeft ? Math.max(145, w * 0.16) : Math.min(w - 145, w * 0.84);
+            ly = Math.max(96, Math.min(botM - 15, it.ay));
+          }
+          chip.style.left = lx + 'px';
+          chip.style.top = ly + 'px';
+
+          const active = selected2dId === it.hs.id || (state.mode === 'quiz' && it.hs.id === qTarget);
+          const colHex = active ? (state.mode === 'quiz' && quiz2d.revealed ? '#22c55e' : '#00e5ff') : it.hs.color;
+          const elbowX = isLeft ? Math.min(it.ax, lx + 70) : Math.max(it.ax, lx - 70);
+
+          const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          pl.setAttribute('points', `${it.ax},${it.ay} ${elbowX},${ly} ${lx},${ly}`);
+          pl.setAttribute('fill', 'none');
+          pl.setAttribute('stroke', colHex);
+          pl.setAttribute('stroke-width', active ? '2.8' : '1.8');
+          cut2dSvg.appendChild(pl);
+
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', it.ax); dot.setAttribute('cy', it.ay);
+          dot.setAttribute('r', active ? '6' : '4.5');
+          dot.setAttribute('fill', colHex); dot.setAttribute('stroke', '#090d14'); dot.setAttribute('stroke-width', '1.8');
+          cut2dSvg.appendChild(dot);
+        });
+      }
+      placeCol(leftSide, true);
+      placeCol(rightSide, false);
+    }
+
+    // Re-layout 2D leader lines on resize!
+    new ResizeObserver(() => { if (state.viewType === '2d') layout2DCallouts(); }).observe(cut2dCanvasWrap);
+
+    // Layout Switcher: Visual Only / Split / Notes Only
+    document.querySelectorAll('.layout-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.layout;
+        document.querySelectorAll('.layout-btn').forEach(b => b.classList.toggle('active', b === btn));
+        workspaceEl.classList.remove('layout-visual', 'layout-notes');
+        if (mode === 'visual') workspaceEl.classList.add('layout-visual');
+        else if (mode === 'notes') workspaceEl.classList.add('layout-notes');
+        setTimeout(() => { resize(); if (state.viewType === '2d') layout2DCallouts(); }, 40);
+      });
+    });
+
+    // Draggable Split Resizer (Mouse + Touch)
+    let isResizing = false;
+    function startResize(e) {
+      isResizing = true;
+      resizerEl.classList.add('dragging');
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'col-resize';
+      e.preventDefault();
+    }
+    function doResize(clientX) {
+      if (!isResizing) return;
+      const totalW = workspaceEl.getBoundingClientRect().width;
+      const newPanelW = Math.max(260, Math.min(totalW - 220, totalW - clientX));
+      sidePanel.style.width = newPanelW + 'px';
+      resize();
+      if (state.viewType === '2d') layout2DCallouts();
+    }
+    function endResize() {
+      if (!isResizing) return;
+      isResizing = false;
+      resizerEl.classList.remove('dragging');
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    }
+    resizerEl.addEventListener('mousedown', startResize);
+    window.addEventListener('mousemove', e => doResize(e.clientX));
+    window.addEventListener('mouseup', endResize);
+    resizerEl.addEventListener('touchstart', e => startResize(e), { passive: false });
+    window.addEventListener('touchmove', e => { if (isResizing && e.touches[0]) doResize(e.touches[0].clientX); });
+    window.addEventListener('touchend', endResize);
+
+    // ============================================================
+    // 5. CALLOUTS, QUIZ, REVIEW & HIGHLIGHTING (3D)
+    // ============================================================
+    function getVisibleParts() { return state.parts.filter(p => !p.hidden && (!p.isOverlay || state.showNV)); }
+
+    function buildCalloutChips() {
+      calloutLayer.innerHTML = '';
+      chipElements = {};
+      state.parts.forEach(p => {
+        const chip = document.createElement('button');
+        chip.className = 'callout-chip';
+        chip.style.borderColor = p.color;
+        chip.innerHTML = `<span class="chip-dot" style="background:${p.color}"></span><span class="chip-text"></span>`;
+        chip.addEventListener('click', e => { e.stopPropagation(); handleInteraction(p.id); });
+        calloutLayer.appendChild(chip);
+        chipElements[p.id] = chip;
+      });
+    }
+
+    function refreshChips() {
+      const qTarget = state.mode === 'quiz' ? state.quiz.order[state.quiz.index] : null;
+      state.parts.forEach(p => {
+        const chip = chipElements[p.id];
+        if (!chip) return;
+        const txt = chip.querySelector('.chip-text');
+        chip.classList.remove('selected', 'masked', 'quiz-target', 'quiz-revealed');
+        if (state.mode === 'study') {
+          txt.textContent = p.name;
+          if (state.selectedId === p.id) chip.classList.add('selected');
+        } else if (state.mode === 'review') {
+          if (state.revealedIds.has(p.id)) {
+            txt.textContent = p.name;
+            if (state.selectedId === p.id) chip.classList.add('selected');
+          } else {
+            txt.textContent = '••••••';
+            chip.classList.add('masked');
+          }
+        } else if (state.mode === 'quiz' && p.id === qTarget) {
+          if (state.quiz.revealed) { txt.textContent = '✓ ' + p.name + ' (Next →)'; chip.classList.add('quiz-revealed'); }
+          else { txt.textContent = '? What is this? (Click)'; chip.classList.add('masked', 'quiz-target'); }
+        }
+      });
+    }
+
+    function updateCalloutPositions() {
+      if (state.viewType === '2d') return;
+      const rect = viewportWrap.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      calloutSvg.innerHTML = '';
+      if (!state.showCallouts && state.mode !== 'quiz') {
+        Object.values(chipElements).forEach(el => { el.style.display = 'none'; });
+        return;
+      }
+      const vis = getVisibleParts();
+      const visIds = new Set(vis.map(p => p.id));
+      const qTarget = state.mode === 'quiz' ? state.quiz.order[state.quiz.index] : null;
+
+      let shown = vis;
+      if (state.mode !== 'quiz' && vis.length > 16) {
+        const ovs = vis.filter(p => p.isOverlay);
+        const norms = vis.filter(p => !p.isOverlay);
+        shown = [...norms.slice(0, Math.max(4, 16 - ovs.length)), ...ovs];
+        if (state.selectedId && !shown.some(p => p.id === state.selectedId)) {
+          const sel = vis.find(p => p.id === state.selectedId);
+          if (sel) shown[0] = sel;
+        }
+      }
+      const shownIds = new Set(shown.map(p => p.id));
+      Object.entries(chipElements).forEach(([id, el]) => {
+        el.style.display = (visIds.has(id) && (state.mode === 'quiz' ? id === qTarget : shownIds.has(id))) ? 'flex' : 'none';
+      });
+
+      const proj = [], tv = new THREE.Vector3();
+      shown.forEach(p => {
+        if (state.mode === 'quiz' && p.id !== qTarget) return;
+        tv.set(p.anchor[0], p.anchor[1], p.anchor[2]).project(camera);
+        if (tv.z > 1) return;
+        proj.push({ p, ax: (tv.x * 0.5 + 0.5) * w, ay: (-tv.y * 0.5 + 0.5) * h });
+      });
+
+      const leftSide = proj.filter(x => x.ax < w * 0.5).sort((a, b) => a.ay - b.ay);
+      const rightSide = proj.filter(x => x.ax >= w * 0.5).sort((a, b) => a.ay - b.ay);
+      const topM = state.mode === 'study' ? 62 : 122;
+      const botM = h - 78;
+      const minGap = 27;
+
+      function place(items, isLeft) {
+        items.forEach(it => { it.ly = Math.max(topM, Math.min(botM, it.ay)); });
+        for (let i = 1; i < items.length; i++) if (items[i].ly - items[i-1].ly < minGap) items[i].ly = items[i-1].ly + minGap;
+        if (items.length && items[items.length-1].ly > botM) {
+          items[items.length-1].ly = botM;
+          for (let i = items.length-2; i >= 0; i--) if (items[i+1].ly - items[i].ly < minGap) items[i].ly = items[i+1].ly - minGap;
+        }
+        const colX = isLeft ? Math.max(108, w * 0.14) : Math.min(w - 108, w * 0.86);
+        items.forEach(it => {
+          const chip = chipElements[it.p.id];
+          if (!chip) return;
+          let lx = colX, ly = it.ly;
+          if (state.mode === 'quiz') {
+            lx = it.ax < w * 0.5 ? Math.max(150, it.ax - 145) : Math.min(w - 150, it.ax + 145);
+            ly = Math.max(130, Math.min(botM - 15, it.ay - 26));
+          }
+          chip.style.left = lx + 'px'; chip.style.top = ly + 'px';
+          const active = state.selectedId === it.p.id || (state.mode === 'quiz' && it.p.id === qTarget);
+          const col = active ? (state.mode === 'quiz' && state.quiz.revealed ? '#22c55e' : '#00e5ff') : it.p.color;
+          const elbowX = isLeft ? Math.min(it.ax, lx + 65) : Math.max(it.ax, lx - 65);
+
+          const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          pl.setAttribute('points', `${it.ax},${it.ay} ${elbowX},${ly} ${lx},${ly}`);
+          pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', col);
+          pl.setAttribute('stroke-width', active ? '2.5' : '1.6');
+          calloutSvg.appendChild(pl);
+
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', it.ax); dot.setAttribute('cy', it.ay);
+          dot.setAttribute('r', active ? '5.5' : '4');
+          dot.setAttribute('fill', col); dot.setAttribute('stroke', '#090d14'); dot.setAttribute('stroke-width', '1.5');
+          calloutSvg.appendChild(dot);
+        });
+      }
+      place(leftSide, true); place(rightSide, false);
+    }
+
+    function updateHighlights() {
+      const targetId = state.mode === 'quiz' ? state.quiz.order[state.quiz.index] : state.selectedId;
+      state.parts.forEach(p => {
+        const isSel = p.id === targetId;
+        p.meshes.forEach(m => {
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          mats.forEach(mat => {
+            if (mat && mat.emissive) {
+              if (isSel) { mat.emissive.setHex(state.mode === 'quiz' && state.quiz.revealed ? 0x22c55e : 0xffffff); mat.emissiveIntensity = 0.48; }
+              else if (state.colorCode && !p.isOverlay) { mat.emissive.set(p.color); mat.emissiveIntensity = 0.14; }
+              else if (!p.isOverlay) { mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
+            }
+          });
+        });
+      });
+    }
+
+    function handleInteraction(id, flyTo = false) {
+      const p = state.parts.find(x => x.id === id);
+      if (!p) return;
+      if (state.mode === 'quiz') {
+        if (id === state.quiz.order[state.quiz.index]) { if (!state.quiz.revealed) revealQuiz(); else nextQuiz(); }
+        return;
+      }
+      if (state.mode === 'review') { state.revealedIds.add(id); updateReviewProgress(); }
+      state.selectedId = id;
+      btnHideSelected.disabled = false;
+      renderStructureCard(p);
+      quickList.querySelectorAll('.quick-item').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+      refreshChips(); updateHighlights(); activatePanelTab('info');
+      if (flyTo && p.camera) flyCameraTo(p.camera.pos, p.camera.target);
+    }
+
+    const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+    canvas.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener('pointerup', e => {
+      if (state.viewType === '2d' || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      const r = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const t = [];
+      if (currentModelGroup) t.push(...currentModelGroup.children);
+      if (overlayGroup && overlayGroup.visible) t.push(...overlayGroup.children);
+      const hit = raycaster.intersectObjects(t, true).find(h => h.object.visible && h.object.userData.partId);
+      if (hit) handleInteraction(hit.object.userData.partId, false);
+    });
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      if (mode === 'review') { state.revealedIds.clear(); state.revealed2dIds.clear(); }
+      if (mode === 'quiz') {
+        if (state.viewType === '2d') { updateModeUI(); start2DQuiz(false); return; }
+        startQuiz(false); return;
+      }
+      updateModeUI();
+      if (state.viewType === '2d') { apply2DReviewState(); layout2DCallouts(); }
+    }
+    function updateModeUI() {
+      reviewHud.classList.toggle('hidden', state.mode !== 'review');
+      quizHud.classList.toggle('hidden', state.mode !== 'quiz');
+      if (state.mode === 'review') updateReviewProgress();
+      refreshChips(); updateHighlights();
+    }
+    function updateReviewProgress() {
+      if (state.viewType === '2d') { apply2DReviewState(); return; }
+      const vis = getVisibleParts();
+      const rev = [...state.revealedIds].filter(id => vis.some(p => p.id === id)).length;
+      reviewProgress.textContent = `Revealed ${rev} / ${vis.length} — Click any hidden label or 3D part`;
+    }
+    function startQuiz(shuffle) {
+      const ids = getVisibleParts().map(p => p.id);
+      if (shuffle) for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+      state.quiz = { order: ids, index: 0, revealed: false };
+      updateModeUI(); loadQuizQ();
+    }
+    function loadQuizQ() {
+      const total = state.quiz.order.length;
+      if (!total) return;
+      const p = state.parts.find(x => x.id === state.quiz.order[state.quiz.index]);
+      if (!p) return;
+      state.quiz.revealed = false;
+      quizCounter.textContent = `${state.quiz.index + 1} / ${total}`;
+      quizPrompt.textContent = 'What is this highlighted structure? Click the hidden label or 3D part.';
+      quizHintBox.classList.add('hidden');
+      quizHintBox.textContent = '💡 Hint: ' + (p.kb ? (p.kb.hint || p.kb.summary) : 'Check its position and vivid color.');
+      btnQuizReveal.classList.remove('hidden'); btnQuizNext.classList.add('hidden');
+      if (p.camera) flyCameraTo(p.camera.pos, p.camera.target);
+      refreshChips(); updateHighlights();
+    }
+    function revealQuiz() {
+      const p = state.parts.find(x => x.id === state.quiz.order[state.quiz.index]);
+      if (!p) return;
+      state.quiz.revealed = true;
+      quizPrompt.textContent = `✓ ${p.name} — Click green label or "Next →"`;
+      btnQuizReveal.classList.add('hidden'); btnQuizNext.classList.remove('hidden');
+      renderStructureCard(p); activatePanelTab('info'); refreshChips(); updateHighlights();
+    }
+    function nextQuiz() { if (!state.quiz.order.length) return; state.quiz.index = (state.quiz.index + 1) % state.quiz.order.length; loadQuizQ(); }
+
+    function renderStructureCard(p) {
+      if (!p) {
+        structureCard.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12.5px;">Click any vivid color-coded 3D structure or artery/nerve to inspect its supply &amp; exam traps.</div>`;
+        return;
+      }
+      const kb = p.kb;
+      const blocks = kb ? [
+        ['arterial','Arterial Supply','artery'],['venous','Venous Drainage','vein'],
+        ['nerve','Nerve Supply','nerve'],['lymphatics','Lymphatics','lymph'],
+        ['relations','Relations','relations'],['clinical','Exam Trap','clinical']
+      ].filter(b => kb[b[0]]).map(b => `<div class="info-block ${b[2]}"><div class="info-block-label">${b[1]}</div><div class="info-block-body">${kb[b[0]]}</div></div>`).join('') : '';
+      structureCard.innerHTML = `
+        <div class="struct-header"><div class="struct-title"><span class="struct-swatch" style="background:${p.color}"></span>${p.name}</div></div>
+        <p class="struct-summary">${kb ? kb.summary : 'Color-coded 3D anatomical part from NIH Visible Human Female.'}</p>${blocks}`;
+    }
+
+    function renderQuickList() {
+      structureCount.textContent = state.parts.length;
+      quickList.innerHTML = '';
+      state.parts.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'quick-item' + (p.hidden ? ' hidden-mesh' : '') + (state.selectedId === p.id ? ' active' : '');
+        row.dataset.id = p.id;
+        row.innerHTML = `<span class="q-left"><span class="q-dot" style="background:${p.color}"></span><span>${p.name}</span></span><button class="eye-toggle">${p.hidden ? '🚫' : '👁'}</button>`;
+        row.addEventListener('click', e => {
+          if (e.target.classList.contains('eye-toggle')) { e.stopPropagation(); p.hidden = !p.hidden; p.meshes.forEach(m => m.visible = !p.hidden); renderQuickList(); return; }
+          if (state.mode === 'quiz') setMode('study');
+          handleInteraction(p.id, true);
+        });
+        quickList.appendChild(row);
+      });
+    }
+
+    let mcqFilter = 'all';
+    function getLessonMcqs(lessonId) {
+      if (window.ALL_LESSON_MCQS && window.ALL_LESSON_MCQS[lessonId] && window.ALL_LESSON_MCQS[lessonId].length) {
+        return window.ALL_LESSON_MCQS[lessonId];
+      }
+      return LESSONS[lessonId].mcqs || [];
+    }
+
+    function renderMcqs(lesson) {
+      const list = getLessonMcqs(state.lessonId);
+      const mcqTabBtn = document.querySelector('.panel-tab[data-tab="mcq"]');
+      if (mcqTabBtn) mcqTabBtn.textContent = `✅ MCQs (${list.length})`;
+
+      mcqList.innerHTML = '';
+      let c = 0, a = 0;
+      list.forEach((m, i) => {
+        const k = `${state.lessonId}_${i}`, ch = state.mcqAnswers[k], ans = ch !== undefined;
+        if (ans) { a++; if (ch === m.answer) c++; }
+        if (mcqFilter === 'unanswered' && ans) return;
+        if (mcqFilter === 'wrong' && (!ans || ch === m.answer)) return;
+
+        const card = document.createElement('div'); card.className = 'mcq-card';
+        card.innerHTML = `
+          <div class="mcq-q">Q${i+1}. ${m.q}</div>
+          <div class="mcq-options">${m.options.map((o, oi) => {
+            let cls = 'mcq-opt';
+            if (ans) { if (oi === m.answer) cls += ' correct'; else if (oi === ch) cls += ' wrong'; }
+            return `<button class="${cls}" data-o="${oi}" ${ans?'disabled':''}>${String.fromCharCode(65+oi)}. ${o}</button>`;
+          }).join('')}</div>
+          ${ans && m.explain ? `<div class="mcq-explain"><strong>Key:</strong> ${m.explain}</div>` : ''}`;
+        card.querySelectorAll('.mcq-opt').forEach(b => b.addEventListener('click', () => { state.mcqAnswers[k] = Number(b.dataset.o); renderMcqs(lesson); }));
+        mcqList.appendChild(card);
+      });
+      if (!mcqList.children.length) {
+        mcqList.innerHTML = '<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:12.5px;">No questions match this filter.</div>';
+      }
+      mcqScore.textContent = `Score: ${c} / ${a} (Total ${list.length} MCQs)`;
+    }
+
+    document.querySelectorAll('.mcq-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mcqFilter = btn.dataset.filter;
+        document.querySelectorAll('.mcq-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderMcqs(LESSONS[state.lessonId]);
+      });
+    });
+
+    function activatePanelTab(t) {
+      document.querySelectorAll('.panel-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+      document.querySelectorAll('.panel-content').forEach(x => x.classList.toggle('active', x.id === 'tab-' + t));
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.lesson-tab').forEach(b => b.addEventListener('click', () => loadLesson(b.dataset.lesson)));
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    document.querySelectorAll('.panel-tab').forEach(b => b.addEventListener('click', () => activatePanelTab(b.dataset.tab)));
+    btnView3d.addEventListener('click', () => setViewType('3d'));
+    btnView3dAlt.addEventListener('click', () => setViewType('3d_alt'));
+    btnView2d.addEventListener('click', () => setViewType('2d'));
+
+    document.querySelectorAll('.cut-btn[data-cut]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cutAxis = btn.dataset.cut;
+        document.querySelectorAll('.cut-btn[data-cut]').forEach(b => b.classList.toggle('active', b === btn));
+        cutSlider.disabled = state.cutAxis === 'off';
+        if (state.cutAxis !== 'off') { state.cutOffset = 0; cutSlider.value = '0'; }
+        applyCutSection();
+      });
+    });
+    cutSlider.addEventListener('input', e => { state.cutOffset = parseFloat(e.target.value); applyCutSection(); });
+    document.getElementById('btn-cut-flip').addEventListener('click', () => { state.cutFlip *= -1; applyCutSection(); });
+
+    document.getElementById('toggle-colorcode').addEventListener('change', e => { state.colorCode = e.target.checked; applyColorAndXray(); });
+    document.getElementById('toggle-nv').addEventListener('change', e => {
+      state.showNV = e.target.checked;
+      if (overlayGroup) overlayGroup.visible = state.showNV;
+      state.parts.filter(p => p.isOverlay).forEach(p => { p.hidden = !state.showNV; });
+      renderQuickList();
+    });
+    document.getElementById('toggle-callouts').addEventListener('change', e => { state.showCallouts = e.target.checked; });
+    document.getElementById('toggle-xray').addEventListener('change', e => { state.xray = e.target.checked; applyColorAndXray(); });
+    document.getElementById('btn-reset-cam').addEventListener('click', () => flyCameraTo(defaultCam.pos, defaultCam.target));
+    document.getElementById('btn-toggle-panel').addEventListener('click', () => sidePanel.classList.toggle('open'));
+    btnHideSelected.addEventListener('click', () => {
+      const p = state.parts.find(x => x.id === state.selectedId);
+      if (p) { p.hidden = true; p.meshes.forEach(m => m.visible = false); renderQuickList(); }
+    });
+    document.getElementById('btn-show-all-parts').addEventListener('click', () => {
+      state.parts.forEach(p => { if (!p.isOverlay || state.showNV) { p.hidden = false; p.meshes.forEach(m => m.visible = true); } });
+      renderQuickList();
+    });
+    document.getElementById('btn-hide-all').addEventListener('click', () => { state.revealedIds.clear(); state.revealed2dIds.clear(); updateReviewProgress(); refreshChips(); if (state.viewType === '2d') layout2DCallouts(); });
+    document.getElementById('btn-reveal-all').addEventListener('click', () => {
+      getVisibleParts().forEach(p => state.revealedIds.add(p.id));
+      const cut = getCurrent2DCut();
+      if (cut) cut.hotspots.forEach(h => state.revealed2dIds.add(h.id));
+      updateReviewProgress(); refreshChips(); if (state.viewType === '2d') layout2DCallouts();
+    });
+    document.getElementById('btn-quiz-hint').addEventListener('click', () => quizHintBox.classList.toggle('hidden'));
+    btnQuizReveal.addEventListener('click', () => { if (state.viewType === '2d') reveal2DQuiz(); else revealQuiz(); });
+    btnQuizNext.addEventListener('click', () => { if (state.viewType === '2d') next2DQuiz(); else nextQuiz(); });
+    document.getElementById('btn-quiz-shuffle').addEventListener('click', () => { if (state.viewType === '2d') start2DQuiz(true); else startQuiz(true); });
+    document.getElementById('btn-reset-mcq').addEventListener('click', () => {
+      getLessonMcqs(state.lessonId).forEach((_, i) => delete state.mcqAnswers[`${state.lessonId}_${i}`]);
+      renderMcqs(LESSONS[state.lessonId]);
+    });
+    window.addEventListener('keydown', e => {
+      if (state.mode !== 'quiz') return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        if (state.viewType === '2d') { if (!quiz2d.revealed) reveal2DQuiz(); else next2DQuiz(); }
+        else { if (!state.quiz.revealed) revealQuiz(); else nextQuiz(); }
+      }
+    });
+
+    function resize() {
+      const r = viewportWrap.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      camera.aspect = r.width / r.height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(r.width, r.height, false);
+    }
+    new ResizeObserver(resize).observe(viewportWrap);
+    resize();
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (camAnim.active) {
+        camAnim.progress = Math.min(1, camAnim.progress + dt / camAnim.duration);
+        const t = 1 - Math.pow(1 - camAnim.progress, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, t);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, t);
+        if (camAnim.progress >= 1) camAnim.active = false;
+      }
+      controls.update();
+      if (state.viewType !== '2d') {
+        renderer.render(scene, camera);
+        updateCalloutPositions();
+      }
+    }
+
+    loadLesson('female');
+    animate();
+  })();
+  </script>
+</body>
+</html>
