@@ -488,16 +488,17 @@
       </div>
     </header>
 
-    <!-- LESSON-BASED NAVIGATION (ONLY INCLUDED EXAM LESSONS!) -->
+    <!-- LESSON-BASED NAVIGATION (STRICTLY MATCHING تحديدات الفاينل اندو.pdf — 8 LESSONS!) -->
     <nav class="lesson-bar">
       <div class="lesson-tabs" id="lesson-tabs">
         <button class="lesson-tab active" data-lesson="female"><span class="tab-num">1</span> Female Repro</button>
-        <button class="lesson-tab" data-lesson="pelvis"><span class="tab-num">2</span> Pelvis, Perineum &amp; Vessels/Nerves</button>
-        <button class="lesson-tab" data-lesson="week3"><span class="tab-num">3</span> Embryo: 3rd Week &amp; Folding</button>
-        <button class="lesson-tab" data-lesson="placenta"><span class="tab-num">4</span> Fetal Membranes &amp; Placenta</button>
-        <button class="lesson-tab" data-lesson="urogenital"><span class="tab-num">5</span> Embryo: Urinary &amp; Genital</button>
-        <button class="lesson-tab" data-lesson="gut_pharynx"><span class="tab-num">6</span> Embryo: Gut &amp; Pharyngeal</button>
-        <button class="lesson-tab" data-lesson="cvs"><span class="tab-num">7</span> Embryo: CVS &amp; Heart</button>
+        <button class="lesson-tab" data-lesson="pelvis"><span class="tab-num">2</span> Pelvis &amp; Perineum</button>
+        <button class="lesson-tab" data-lesson="week3"><span class="tab-num">3</span> 3rd Week &amp; Folding</button>
+        <button class="lesson-tab" data-lesson="placenta"><span class="tab-num">4</span> Membranes &amp; Placenta</button>
+        <button class="lesson-tab" data-lesson="genital"><span class="tab-num">5</span> Genital Ducts &amp; Gonads</button>
+        <button class="lesson-tab" data-lesson="gut_pharynx"><span class="tab-num">6</span> Gut &amp; Pharyngeal</button>
+        <button class="lesson-tab" data-lesson="cvs"><span class="tab-num">7</span> CVS &amp; Heart</button>
+        <button class="lesson-tab" data-lesson="cns"><span class="tab-num">8</span> Embryo of CNS</button>
       </div>
     </nav>
 
@@ -633,7 +634,10 @@
               <h3 style="font-size:14px;">All Lesson MCQs (Dr. Mosafer Bank)</h3>
               <span id="mcq-score" class="mcq-score">Score: 0 / 0</span>
             </div>
-            <button id="btn-reset-mcq" class="hud-btn">Reset</button>
+            <div style="display:flex;gap:5px;">
+              <button id="btn-solve-all-mcq" class="hud-btn primary">⚡ حل الكل</button>
+              <button id="btn-reset-mcq" class="hud-btn">Reset</button>
+            </div>
           </div>
           <div class="mcq-filter-bar" id="mcq-filter-bar">
             <button class="mcq-filter-btn active" data-filter="all">All</button>
@@ -828,24 +832,7 @@
           ]
         }
       ],
-      urogenital: [
-        {
-          label: 'Interactive Kidney & Bladder Cut',
-          title: '2D Coronal Cut — Kidney (Metanephros) & Urinary Bladder (Trigone & Urachus)',
-          src: 'images/cut2d_urogenital.jpg',
-          hotspots: [
-            { id: 'u_cort', name: 'Renal Cortex (Metanephric Blastema)', x: 22, y: 16, color: '#FF7A00', kb: { summary: 'Metanephric blastema forms all NEPHRONS (glomerulus, PCT, loop of Henle, DCT).' } },
-            { id: 'u_pyr', name: 'Renal Medullary Pyramid', x: 17, y: 31, color: '#FF2E93', kb: { summary: 'Contains collecting tubules (from Ureteric Bud) & loops of Henle.' } },
-            { id: 'u_cal', name: 'Minor & Major Calyces (Ureteric Bud)', x: 26, y: 44, color: '#FFE600', kb: { summary: 'Ureteric bud (outgrowth of mesonephric duct) forms ureter, renal pelvis, calyces & collecting tubules.' } },
-            { id: 'u_ra', name: 'Renal Artery (from Aorta L1–L2)', x: 41, y: 45, color: '#FF2A2A', kb: { summary: 'Supplies kidney; Horseshoe kidney gets trapped during ascent underneath the INFERIOR MESENTERIC ARTERY (IMA)!' } },
-            { id: 'u_rv', name: 'Renal Vein (→ IVC)', x: 41, y: 52, color: '#2979FF', kb: { summary: 'Left renal vein receives Left Ovarian & Left Suprarenal veins!' } },
-            { id: 'u_uret', name: 'Renal Pelvis & Ureter', x: 39.5, y: 69, color: '#D4FF00', kb: { summary: 'From Ureteric Bud. 3 constriction sites: Pelviureteric junction, Pelvic brim, Entering bladder.' } },
-            { id: 'u_urach', name: 'Urachus → Median Umbilical Lig.', x: 74, y: 18, color: '#B366FF', kb: { summary: 'Distal allantois (day 16). Anomalies: Urachal fistula (all open → urine at umbilicus), Urachal cyst (middle open), Urachal sinus.' } },
-            { id: 'u_wall', name: 'Detrusor Wall (Urogenital Sinus)', x: 88, y: 38, color: '#00E5FF', kb: { summary: 'Bladder epithelium = Urogenital sinus (ENDODERM). Nerve: Parasympathetic S2–S4 contracts detrusor.' } },
-            { id: 'u_trig', name: 'Smooth Trigone (Mesonephric Ducts)', x: 74, y: 62, color: '#39FF14', kb: { summary: 'EXAM TRAP: Smooth triangular trigone develops from absorbed caudal ends of MESONEPHRIC DUCTS (Mesoderm)!' } },
-            { id: 'u_uth', name: 'Urethra', x: 74, y: 83, color: '#FF66F0', kb: { summary: 'Female: Upper 4/5 vesicourethral canal, Lower 1/5 definitive urogenital sinus.' } }
-          ]
-        },
+      genital: [
         {
           label: 'Uterine Anomalies (Müllerian)',
           title: 'Congenital Uterine Anomalies (Paramesonephric / Müllerian Duct Fusion Defects)',
@@ -857,6 +844,20 @@
             { id: 'ua_uni', name: 'Unicornuate Uterus', x: 16, y: 74, color: '#FF7A00', kb: { summary: 'Failure of development (agenesis) of ONE paramesonephric duct → single uterine horn.' } },
             { id: 'ua_bic', name: 'Bicornuate Uterus', x: 50, y: 74, color: '#FF2E93', kb: { summary: 'Incomplete fusion of upper Müllerian ducts → heart-shaped uterus with 2 horns & 1 cervix.' } },
             { id: 'ua_did', name: 'Uterus Didelphys (Double Uterus)', x: 84, y: 74, color: '#B366FF', kb: { summary: 'Complete failure of fusion of both Müllerian ducts → 2 separate uteri, 2 cervices (often double vagina).' } }
+          ]
+        }
+      ],
+      cns: [
+        {
+          label: 'Neural Tube & Crest Cut',
+          title: '2D Transverse Cut — Neurulation, Neural Tube (CNS) & Neural Crest',
+          src: 'images/cut2d_week3.jpg',
+          hotspots: [
+            { id: 'c_ecto', name: 'Surface Ectoderm', x: 23, y: 51, color: '#00C2FF', kb: { summary: 'Gives rise to neural plate (over notochord) → neural folds → neural tube (CNS).' } },
+            { id: 'c_nf', name: 'Neural Folds', x: 43, y: 35, color: '#4D94FF', kb: { summary: 'Move together & fuse in midline to form cylindrical Neural Tube; cranial neuropore closes Day 25, caudal Day 27.' } },
+            { id: 'c_ng', name: 'Neural Groove → Neural Tube', x: 50, y: 47, color: '#B366FF', kb: { summary: 'Cranial part → 3 Primary Brain Vesicles (Prosen/Mesen/Rhombencephalon) → 5 Secondary Vesicles; Caudal part → Spinal Cord.' } },
+            { id: 'c_nc', name: 'Neural Crest Cells', x: 58, y: 42, color: '#39FF14', kb: { summary: 'Migrate dorsolaterally → DRG, autonomic ganglia, adrenal medulla, melanocytes, spiral AP septum.' } },
+            { id: 'c_noto', name: 'Notochord (Inducer)', x: 50, y: 61, color: '#FF2E93', kb: { summary: 'Induces overlying ectoderm to thicken into the neural plate.' } }
           ]
         }
       ],
@@ -1401,84 +1402,49 @@
         ]
       },
 
-      urogenital: {
-        title: 'Lesson 5: Embryo — Urinary & Genital Systems',
-        model3d: {
-          label: '🧊 3D Kidney (NIH)',
-          urls: [
-            'https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-female-left/latest/assets/3d-vh-f-kidney-l.glb',
-            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Kidney_L.glb'
-          ]
-        },
-        model3dAlt: {
-          label: '🧊 3D Bladder (NIH)',
-          urls: [
-            'https://cdn.humanatlas.io/digital-objects/ref-organ/urinary-bladder-female/latest/assets/3d-vh-f-urinary-bladder.glb',
-            'https://ccf-ontology.hubmapconsortium.org/objects/v1.2/VH_F_Urinary_Bladder.glb'
-          ]
-        },
-        cuts2d: [
-          {
-            title: '2D Coronal Cut — Metanephros (Ureteric Bud vs Blastema) & Bladder Trigone',
-            svg: () => `<svg viewBox="0 0 740 430">
-              <!-- LEFT: Kidney Coronal Cut -->
-              <text x="195" y="40" text-anchor="middle" fill="#00E5FF" font-size="14" font-weight="800">Kidney (Metanephros Cut)</text>
-              <path d="M 185 85 C 90 85 85 315 185 315 C 245 315 265 255 245 200 C 265 145 245 85 185 85 Z" fill="#FF7A00" fill-opacity="0.3" stroke="#FF7A00" stroke-width="5"/>
-              <!-- Medullary Pyramids -->
-              <polygon points="150,145 190,175 165,195" fill="#FF2E93"/>
-              <polygon points="135,200 185,205 155,230" fill="#FF2E93"/>
-              <polygon points="155,260 190,235 170,275" fill="#FF2E93"/>
-              <!-- Renal Pelvis & Ureter (Ureteric Bud) -->
-              <path d="M 190 195 Q 235 205 248 250 L 248 370" fill="none" stroke="#FFE600" stroke-width="14" stroke-linecap="round"/>
-
-              <!-- RIGHT: Bladder Coronal Cut -->
-              <text x="545" y="40" text-anchor="middle" fill="#39FF14" font-size="14" font-weight="800">Urinary Bladder (Coronal Cut)</text>
-              <path d="M 455 120 Q 545 75 635 120 L 605 300 L 545 340 L 485 300 Z" fill="#00E5FF" fill-opacity="0.22" stroke="#00E5FF" stroke-width="5"/>
-              <!-- Urachus at apex -->
-              <line x1="545" y1="95" x2="545" y2="55" stroke="#B366FF" stroke-width="8"/>
-              <!-- Smooth Trigone (Mesonephric ducts!) -->
-              <polygon points="498,225 592,225 545,322" fill="#39FF14" fill-opacity="0.75" stroke="#fff" stroke-width="2.5"/>
-
-              ${svgLabel('u1', 120, 80, 145, 130, 'Cortex (Metanephric Blastema)', '#FF7A00', 195)}
-              ${svgLabel('u2', 310, 130, 185, 185, 'Ureteric Bud → Calyces/Pelvis', '#FFE600', 195)}
-              ${svgLabel('u3', 130, 365, 240, 345, 'Ureter (from Ureteric Bud)', '#FFE600', 180)}
-              ${svgLabel('u4', 635, 82, 550, 72, 'Urachus → Med. Umb. Lig.', '#B366FF', 180)}
-              ${svgLabel('u5', 435, 180, 480, 175, 'Bladder Wall (Urogenital Sinus)', '#00E5FF', 195)}
-              ${svgLabel('u6', 610, 375, 555, 285, 'Trigone (Mesonephric Ducts)', '#39FF14', 195)}
-            </svg>`
-          }
-        ],
+      genital: {
+        title: 'Lesson 5: Embryo — Genital Ducts & Gonads (p98–116)',
+        model3d: null,
         notesHtml: `
           <div class="note-section">
-            <h4>1. Kidney Development (Intermediate Mesoderm)</h4>
+            <h4>1. Development of Genital Ducts (Wolffian vs Müllerian)</h4>
             <ul>
-              <li><strong>3 Kidneys:</strong> Pronephros (wk 4, regresses) → Mesonephros (interim) → <strong>Metanephros (wk 5, permanent)</strong>.</li>
-              <li><strong>Ureteric Bud (outgrowth of mesonephric duct):</strong> Forms <strong>Ureter, Renal Pelvis, Major/Minor Calyces, Collecting Tubules</strong>.</li>
-              <li><strong>Metanephric Blastema:</strong> Forms <strong>Nephrons</strong> (Glomerulus, PCT, Loop of Henle, DCT).</li>
-              <li><strong>Anomalies:</strong> <strong>Horseshoe Kidney</strong> (trapped under <strong>Inferior Mesenteric Artery!</strong>), Pelvic kidney (failed ascent), Polycystic kidney.</li>
+              <li><strong>Indifferent Stage:</strong> 2 pairs of ducts exist in BOTH sexes: <strong>Mesonephric (Wolffian) ducts</strong> &amp; <strong>Paramesonephric (Müllerian) ducts</strong>.</li>
+              <li><strong>Male (XY — Testosterone + AMH):</strong> <strong>Mesonephric (Wolffian) duct</strong> → <strong>Epididymis, Vas deferens, Seminal vesicle, Ejaculatory duct</strong>. AMH (Sertoli cells) regresses Müllerian ducts.</li>
+              <li><strong>Female (XX — No AMH/Testosterone):</strong> <strong>Paramesonephric (Müllerian) duct</strong> →
+                <br>• Cranial vertical &amp; horizontal parts → <strong>Uterine (Fallopian) tubes</strong>.
+                <br>• Caudal fused vertical parts (uterovaginal canal) → <strong>Uterus &amp; Upper Vagina</strong>.
+                <br>• Lower vagina ← <strong>Sinovaginal bulbs</strong> (dorsal wall of urogenital sinus).
+                <br>• Wolffian duct regresses (remnants: Epoophoron, Paroophoron, Gartner's duct).
+              </li>
             </ul>
           </div>
           <div class="note-section">
-            <h4>2. Bladder &amp; Genital Ducts (Wolffian vs Müllerian)</h4>
+            <h4>2. Congenital Uterine Anomalies (Müllerian Fusion Defects)</h4>
             <ul>
-              <li><strong>Bladder:</strong> Epithelium = <strong>Urogenital sinus (Endoderm)</strong>; Smooth <strong>Trigone</strong> = absorbed <strong>Mesonephric ducts (Mesoderm)</strong>.</li>
-              <li><strong>Male (XY — SRY + Testosterone + AMH):</strong> <strong>Mesonephric (Wolffian) duct</strong> → Epididymis, Vas deferens, Seminal vesicle, Ejaculatory duct. AMH regresses Müllerian duct.</li>
-              <li><strong>Female (XX — no AMH/Testosterone):</strong> <strong>Paramesonephric (Müllerian) duct</strong> → Uterine tubes, Uterus, Upper vagina! Wolffian duct regresses.</li>
-              <li><strong>Gubernaculum:</strong> Male → Scrotal ligament (testis descent from <strong>3rd to 7th month</strong>). Female → <strong>Ovarian ligament + Round ligament of uterus</strong>!</li>
-              <li><strong>Development of Gonads (3 Sources):</strong> 1) <strong>Intermediate mesoderm</strong>, 2) <strong>Celomic epithelium</strong> (mesoderm between mesonephros &amp; dorsal mesentery), 3) <strong>Primordial germ cells</strong> (from yolk sac wall).</li>
+              <li><strong>Uterus Didelphys:</strong> Complete failure of fusion → 2 uteri + 2 cervices (often double vagina).</li>
+              <li><strong>Bicornuate Uterus:</strong> Incomplete fusion of upper parts → 2 horns + 1 cervix.</li>
+              <li><strong>Septate Uterus:</strong> Normal exterior, persistent internal median septum.</li>
+              <li><strong>Unicornuate Uterus:</strong> Agenesis of one Müllerian duct → 1 horn.</li>
+              <li><strong>Arcuate Uterus:</strong> Mildly depressed/indented fundus. <strong>Infantile Uterus:</strong> Small uterus.</li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>3. Development of Gonads &amp; Descent (p106–116)</h4>
+            <ul>
+              <li><strong>3 Sources of Gonads:</strong> 1) <strong>Intermediate mesoderm</strong>, 2) <strong>Celomic epithelium</strong> (between mesonephros &amp; dorsal mesentery), 3) <strong>Primordial germ cells</strong> (from yolk sac wall).</li>
+              <li><strong>Testis Descent:</strong> From upper posterior abdominal wall into scrotum from <strong>3rd month till 7th month</strong> guided by <strong>Gubernaculum</strong> (becomes Scrotal ligament).</li>
+              <li><strong>Ovary Descent:</strong> Stops in true pelvis; Gubernaculum becomes <strong>Ovarian Ligament + Round Ligament of Uterus</strong>!</li>
             </ul>
           </div>
         `,
         highYield: [
-          { title: 'Horseshoe Kidney Trap', tag: 'EXAM TRAP', trap: true, text: 'Fused lower poles get trapped during ascent underneath the INFERIOR MESENTERIC ARTERY (IMA)!' },
-          { title: 'Wolffian vs Müllerian Ducts', tag: 'EXAM TRAP', trap: true, text: 'Male = Mesonephric (Wolffian) duct (needs Testosterone). Female = Paramesonephric (Müllerian) duct (forms tubes, uterus, upper vagina).' },
-          { title: 'Bladder Trigone Origin', tag: 'MCQ', trap: false, text: 'Trigone = Mesonephric ducts (Mesoderm). Rest of bladder = Urogenital sinus (Endoderm).' }
+          { title: 'Wolffian vs Müllerian Ducts', tag: 'EXAM TRAP', trap: true, text: 'Male = Mesonephric (Wolffian) duct (Epididymis, Vas deferens, Seminal vesicle). Female = Paramesonephric (Müllerian) duct (Tubes, Uterus, Upper vagina).' },
+          { title: '3 Sources of Gonads', tag: 'MCQ', trap: false, text: '1) Intermediate mesoderm, 2) Celomic epithelium, 3) Primordial germ cells (yolk sac).' },
+          { title: 'Gubernaculum Fate', tag: 'EXAM TRAP', trap: true, text: 'Male → Scrotal ligament (testis descends 3rd–7th month). Female → Ovarian ligament + Round ligament of uterus!' },
+          { title: 'Uterine Anomalies', tag: 'MCQ', trap: false, text: 'Didelphys (double) | Bicornuate (2 horns) | Septate (internal septum) | Unicornuate (1 duct absent) | Arcuate (depressed fundus).' }
         ],
-        mcqs: [
-          { q: 'Ascent of a horseshoe kidney is blocked by which artery?', options: ['Celiac trunk', 'SMA', 'Inferior mesenteric artery (IMA)', 'Renal artery'], answer: 2, explain: 'Fused lower poles catch under the IMA.' },
-          { q: 'The uterus and uterine tubes develop from:', options: ['Mesonephric (Wolffian) ducts', 'Paramesonephric (Müllerian) ducts', 'Urogenital sinus', 'Allantois'], answer: 1, explain: 'Paramesonephric (Müllerian) ducts form tubes, uterus, and upper vagina.' },
-          { q: 'Collecting tubules, calyces, renal pelvis, and ureter develop from:', options: ['Metanephric blastema', 'Ureteric bud', 'Pronephros', 'Cloaca'], answer: 1, explain: 'Ureteric bud forms the entire collecting system.' }
-        ]
+        mcqs: []
       },
 
       gut_pharynx: {
@@ -1687,6 +1653,68 @@
           { q: 'Failure of the aorticopulmonary septum to take a SPIRAL course causes:', options: ['Tetralogy of Fallot', 'Persistent truncus arteriosus', 'Transposition of great arteries (TGA)', 'Ostium secundum ASD'], answer: 2, explain: 'Straight AP septum → TGA.' },
           { q: 'The MOST common site of Ventricular Septal Defect (VSD) is:', options: ['Muscular part', 'Membranous part', 'Sinus venosus', 'Ostium primum'], answer: 1, explain: 'Membranous VSD is the most common congenital heart defect.' }
         ]
+      },
+
+      cns: {
+        title: 'Lesson 8: Embryo of CNS (Spinal Cord, Brain & Anomalies — p170–178)',
+        model3d: null,
+        notesHtml: `
+          <div class="note-section">
+            <h4>1. Neural Tube &amp; Neuropores (p170)</h4>
+            <ul>
+              <li>Neural folds move together &amp; fuse in midline → cylindrical <strong>Neural Tube</strong> (loses connection with surface ectoderm).</li>
+              <li><strong>Anterior (cranial) neuropore</strong> closes on <strong>Day 25</strong>.</li>
+              <li><strong>Posterior (caudal) neuropore</strong> closes on <strong>Day 27</strong>.</li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>2. Development of Spinal Cord — Positional Changes (p171)</h4>
+            <ul>
+              <li>Develops from the <strong>caudal part</strong> of the neural tube.</li>
+              <li><strong>Week 8:</strong> Extends along entire length of vertebral canal; spinal nerves exit horizontally.</li>
+              <li><strong>Week 24:</strong> Lower end ends at <strong>S1 vertebra</strong> (due to unequal growth of vertebral column &amp; cord → nerves run obliquely).</li>
+              <li><strong>At Birth:</strong> Lower end ends at <strong>L3 vertebra</strong>.</li>
+              <li><strong>In Adults:</strong> Lower end ends at <strong>lower border of L1 vertebra</strong>.</li>
+            </ul>
+          </div>
+          <div class="note-section">
+            <h4>3. Development of Brain &amp; Ventricular System (p172–175)</h4>
+            <table class="note-table">
+              <tr><th>3 Primary Vesicles (End of Wk 4)</th><th>5 Secondary Vesicles → Adult Brain</th><th>Ventricular Cavity</th></tr>
+              <tr><td rowspan="2"><strong>Prosencephalon</strong> (Forebrain)</td><td><strong>Telencephalon</strong> → Cerebral hemispheres</td><td><strong>Lateral ventricles</strong></td></tr>
+              <tr><td><strong>Diencephalon</strong> → Diencephalon</td><td><strong>3rd ventricle</strong></td></tr>
+              <tr><td><strong>Mesencephalon</strong> (Midbrain)</td><td><strong>Mesencephalon</strong> → Midbrain</td><td><strong>Cerebral aqueduct (Sylvius)</strong></td></tr>
+              <tr><td rowspan="2"><strong>Rhombencephalon</strong> (Hindbrain)</td><td><strong>Metencephalon</strong> → Pons &amp; Cerebellum</td><td rowspan="2"><strong>4th ventricle</strong></td></tr>
+              <tr><td><strong>Myelencephalon</strong> → Medulla</td></tr>
+            </table>
+          </div>
+          <div class="written-box">
+            <div class="written-head"><span class="written-badge">✍️ WRITTEN EXAM Q23</span><span class="written-meta">Congenital Anomalies of CNS (p176–178)</span></div>
+            <div class="written-q">Congenital Anomalies of Spinal Cord &amp; Brain:</div>
+            <ul>
+              <li><strong>A. Spinal Cord — Spina Bifida (Defective posterior vertebral arches):</strong>
+                <br>• <strong>Spina Bifida Occulta:</strong> Bifid spines; cord &amp; meninges covered by skin with <strong>tuft of hair</strong>.
+                <br>• <strong>Meningocele:</strong> Bifid spines + herniation of <strong>meninges only</strong> forming small sac under skin.
+                <br>• <strong>Myelomeningocele:</strong> <strong>Spinal cord protrudes</strong> into meningeal sac → serious neurological deficits.
+                <br>• <strong>Rachischisis:</strong> Severe open neural tissue exposed on surface (lumbar, failed posterior neuropore).
+                <br>• <strong>Craniorachischisis:</strong> Both spinal cord &amp; brain exposed.
+              </li>
+              <li><strong>B. Brain — Cranium Bifidum (Defective skull ossification):</strong>
+                <br>• <strong>Meningocele:</strong> Herniation of meninges only.
+                <br>• <strong>Meningo-encephalocele:</strong> Herniation of meninges + part of brain.
+                <br>• <strong>Meningo-hydro-encephalocele:</strong> Herniation of meninges + brain + <strong>part of ventricle</strong>.
+              </li>
+              <li><strong>C. Anencephaly (Cranioschisis):</strong> Failure of <strong>anterior neuropore</strong> to close (Day 25) → degenerated brain tissue + absent skull vault (causes <strong>Polyhydramnios</strong>).</li>
+            </ul>
+          </div>
+        `,
+        highYield: [
+          { title: 'Spinal Cord Level Timeline', tag: 'EXAM TRAP', trap: true, text: 'Week 8 = Full canal | Week 24 = S1 | At Birth = L3 | Adult = Lower border of L1!' },
+          { title: 'Neuropore Closure Days', tag: 'MCQ', trap: false, text: 'Anterior neuropore = Day 25 (failure → Anencephaly). Posterior neuropore = Day 27 (failure → Spina bifida / Rachischisis).' },
+          { title: 'Brain Vesicles → Ventricles', tag: 'MCQ', trap: false, text: 'Telencephalon → Lateral ventricles | Diencephalon → 3rd | Mesencephalon → Cerebral aqueduct (Sylvius) | Hindbrain → 4th.' },
+          { title: 'Cranium Bifidum 3 Types', tag: 'EXAM TRAP', trap: true, text: 'Meningocele (meninges) → Meningo-encephalocele (+ brain) → Meningo-hydro-encephalocele (+ ventricle).' }
+        ],
+        mcqs: []
       }
     };
 
@@ -1775,8 +1803,13 @@
       cutFlip: 1,
       parts: [],
       quiz: { order: [], index: 0, revealed: false },
-      mcqAnswers: {}
+      mcqSolveAll: false,
+      mcqAnswers: JSON.parse(localStorage.getItem('anatomy_mcq_v1') || '{}')
     };
+
+    function saveMcqAnswers() {
+      try { localStorage.setItem('anatomy_mcq_v1', JSON.stringify(state.mcqAnswers)); } catch (e) {}
+    }
 
     const canvas = document.getElementById('three-canvas');
     const viewportWrap = document.getElementById('viewport-wrap');
@@ -2069,8 +2102,23 @@
       document.querySelectorAll('.lesson-tab').forEach(b => b.classList.toggle('active', b.dataset.lesson === lessonId));
 
       const lesson = LESSONS[lessonId];
+      const lessonKeys = Object.keys(LESSONS);
+      const curIdx = lessonKeys.indexOf(lessonId);
+      const prevKey = curIdx > 0 ? lessonKeys[curIdx - 1] : null;
+      const nextKey = curIdx < lessonKeys.length - 1 ? lessonKeys[curIdx + 1] : null;
+      const navFooter = `
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <button class="hud-btn" id="btn-prev-lesson" ${prevKey ? '' : 'disabled style="opacity:0.35"'}>← Prev Lesson</button>
+          <button class="hud-btn primary" id="btn-next-lesson" ${nextKey ? '' : 'disabled style="opacity:0.35"'}>Next Lesson →</button>
+        </div>
+      `;
       // Render Study Notes, High-Yield, MCQs immediately!
-      tabNotes.innerHTML = `<h3 style="font-size:15px;color:#fff;margin-bottom:10px;">${lesson.title}</h3>` + lesson.notesHtml;
+      tabNotes.innerHTML = `<h3 style="font-size:15px;color:#fff;margin-bottom:10px;">${lesson.title}</h3>` + lesson.notesHtml + navFooter;
+      const bPrev = document.getElementById('btn-prev-lesson');
+      const bNext = document.getElementById('btn-next-lesson');
+      if (bPrev && prevKey) bPrev.addEventListener('click', () => loadLesson(prevKey));
+      if (bNext && nextKey) bNext.addEventListener('click', () => loadLesson(nextKey));
+      tabNotes.scrollTop = 0;
       hyTitle.textContent = lesson.title + ' — High-Yield';
       hyList.innerHTML = lesson.highYield.map(h => `
         <div class="hy-card ${h.trap ? 'trap' : ''}">
@@ -2685,22 +2733,32 @@
         if (mcqFilter === 'unanswered' && ans) return;
         if (mcqFilter === 'wrong' && (!ans || ch === m.answer)) return;
 
+        const showKey = state.mcqSolveAll || ans;
         const card = document.createElement('div'); card.className = 'mcq-card';
         card.innerHTML = `
           <div class="mcq-q">Q${i+1}. ${m.q}</div>
           <div class="mcq-options">${m.options.map((o, oi) => {
             let cls = 'mcq-opt';
-            if (ans) { if (oi === m.answer) cls += ' correct'; else if (oi === ch) cls += ' wrong'; }
+            if (showKey) { if (oi === m.answer) cls += ' correct'; else if (ans && oi === ch) cls += ' wrong'; }
             return `<button class="${cls}" data-o="${oi}" ${ans?'disabled':''}>${String.fromCharCode(65+oi)}. ${o}</button>`;
           }).join('')}</div>
-          ${ans && m.explain ? `<div class="mcq-explain"><strong>Key:</strong> ${m.explain}</div>` : ''}`;
-        card.querySelectorAll('.mcq-opt').forEach(b => b.addEventListener('click', () => { state.mcqAnswers[k] = Number(b.dataset.o); renderMcqs(lesson); }));
+          ${showKey && m.explain ? `<div class="mcq-explain"><strong>Key:</strong> ${m.explain}</div>` : ''}`;
+        card.querySelectorAll('.mcq-opt').forEach(b => b.addEventListener('click', () => { state.mcqAnswers[k] = Number(b.dataset.o); saveMcqAnswers(); renderMcqs(lesson); }));
         mcqList.appendChild(card);
       });
       if (!mcqList.children.length) {
         mcqList.innerHTML = '<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:12.5px;">No questions match this filter.</div>';
       }
-      mcqScore.textContent = `Score: ${c} / ${a} (Total ${list.length} MCQs)`;
+      mcqScore.textContent = state.mcqSolveAll ? `⚡ Showing all ${list.length} answers` : `Score: ${c} / ${a} (Total ${list.length} MCQs)`;
+    }
+
+    const btnSolveAllMcq = document.getElementById('btn-solve-all-mcq');
+    if (btnSolveAllMcq) {
+      btnSolveAllMcq.addEventListener('click', () => {
+        state.mcqSolveAll = !state.mcqSolveAll;
+        btnSolveAllMcq.textContent = state.mcqSolveAll ? '🙈 إخفاء' : '⚡ حل الكل';
+        renderMcqs(LESSONS[state.lessonId]);
+      });
     }
 
     document.querySelectorAll('.mcq-filter-btn').forEach(btn => {
@@ -2768,6 +2826,7 @@
     document.getElementById('btn-quiz-shuffle').addEventListener('click', () => { if (state.viewType === '2d') start2DQuiz(true); else startQuiz(true); });
     document.getElementById('btn-reset-mcq').addEventListener('click', () => {
       getLessonMcqs(state.lessonId).forEach((_, i) => delete state.mcqAnswers[`${state.lessonId}_${i}`]);
+      saveMcqAnswers();
       renderMcqs(LESSONS[state.lessonId]);
     });
     window.addEventListener('keydown', e => {
